@@ -14,6 +14,9 @@ défaut ; option souveraine self-hosted (Scaleway ou autre) par ADR, tag `selfho
 Option plateforme Otomata (pages, tableaux, procédures dans l'ERP) via `.method/starters/oto-platform/` :
 activée, elle **remplace** le MCP du template, et les capacités métier deviennent des fonctions ERP
 (ADR-001, `docs/decisions/`).
+Option connecteur privé Oto (les opérations de l'application servies à une organisation d'une
+instance Oto, à côté du MCP du template) via `.method/starters/oto-private-connector/` : un service,
+trois adaptateurs (action, outil MCP, route `/api/v1` à clé d'API, ADR-003 proposé).
 
 ## Style de réponse
 

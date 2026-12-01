@@ -10,6 +10,11 @@
 **Fichiers :** Liste des fichiers créés/modifiés
 -->
 
+## [2026-12-01] — Starter « connecteur privé Oto » (proposé)
+**Quoi :** `.method/starters/oto-private-connector/README.md` propose d'exposer les opérations de l'application comme connecteur privé d'une organisation Oto. Il le fait par un troisième adaptateur, une route `/api/v1` à clé d'API, à côté de l'action et de l'outil MCP, qui appellent le même service. Il décrit le contrat imposé par le profil Custom API, la génération de la définition depuis les routes, la sécurité et les critères de fin. `docs/decisions/ADR-003-cle-d-api-des-appels-machine.md` (proposé) pose comment un appel par clé agit sous les droits d'une personne sans `service_role`, en trois options. Une ligne dans `CLAUDE.md § Projet`. Les fichiers du starter restent à écrire, par le premier projet qui l'active.
+**Pourquoi :** décision JB : un ERP issu du template doit pouvoir servir ses opérations à la fois à l'assistant branché sur l'ERP et à l'Oto d'un client.
+**Fichiers :** `.method/starters/oto-private-connector/README.md`, `docs/decisions/ADR-003-cle-d-api-des-appels-machine.md`, `CLAUDE.md`, `docs/changelog.md`
+
 ## [2026-11-26] — Gate : checks déclarés contrôlés aussi pour un autre dépôt
 **Quoi :** Le contrôle des checks déclarés par le reçu (4 checks, ou `check:framework` pour un reçu doc) passe du gate à `checkReceipt` : `verify-receipt.mjs check` refuse un reçu incomplet.
 **Pourquoi :** Pour un autre dépôt, le gate se fie au `check --commit` du script de ce dépôt, qui ne relisait pas ce champ : un reçu « test » seul y ouvrait un commit de code (relevé pendant la synchro 80c2c2d, app-pmo-luciole). Les dérivés le reçoivent à la prochaine synchro ; ceux qui ont leur propre `verify-receipt.mjs` doivent y porter le contrôle.
