@@ -1,7 +1,12 @@
 # Starter : connecteur privé Oto
 
-**Statut : proposé.** Les fichiers de la table « Fichiers » sont à écrire. Les deux points ouverts sont
-listés en fin de document. Le premier projet à l'activer les écrira, puis ils seront repris ici.
+**Statut : prêt.** Fichiers écrits et éprouvés le 2026-12-01 sur une copie jetable du template
+(`git archive` de 013a2fc), starter `supabase-auth` installé, Supabase local : migration, RLS, clé
+révoquée et expirée refusées, jeton signé accepté par l'API de données en HS256 **et** en ES256,
+route `/api/v1/status` appelée avec une clé créée à l'écran (200) puis révoquée (401), définition
+générée et validée par le profil Custom API. La clé d'API suit l'option 1 d'ADR-003, **en
+hypothèse** (ADR toujours « proposé »). Restent à faire sur un vrai projet : le contrôle à blanc
+d'Oto et la clé posée dans une organisation Oto (« Points ouverts »).
 
 Ce starter expose les opérations métier de l'application comme **connecteur privé** d'une
 organisation sur une instance Oto (oto.now). Les assistants de cette organisation (Claude,
@@ -92,60 +97,132 @@ définition.
 
 Écrite à la main, une définition diverge du code. Le starter la **génère** :
 
-1. chaque route déclare son contrat : méthode, chemin, schéma Zod d'entrée et de sortie, exemple,
-   classe `read` ou `write` ;
-2. `pnpm oto:definition` assemble ces contrats en OpenAPI (Zod → JSON Schema), le passe à `fromOpenApi`
-   de `@otomata_tech/connectors/custom-api`, complète `connector` (nom `custom_<produit>`, libellé,
-   description, `base_url`, `auth`) et vérifie le tout par `validate` ;
-3. le fichier produit (`oto/connector.json`) est commité. Un test échoue s'il n'est plus à jour avec
-   les routes, comme la sortie de la fabrique de `connectors`.
+1. chaque route déclare son contrat dans `src/lib/api/contract.ts` (`defineContract`) : nom de la
+   fonction chez Oto, méthode, chemin, schéma Zod d'entrée et de sortie, exemple, classe `read` ou
+   `write`. Une route sans contrat dans `API_CONTRACTS` fait échouer le test ;
+2. `pnpm oto:definition` assemble ces contrats en OpenAPI 3.1 (`z.toJSONSchema`), le passe à
+   `fromOpenApi` de `@otomata_tech/connectors/custom-api`, complète `connector` (nom et espace
+   `custom_<produit>`, libellé, description, `modes: [byo_user]`), ajoute à la table d'erreurs
+   standard le 409 (état métier), puis vérifie le tout par `validate` et par les contrôles d'Oto
+   qui ne demandent pas de réseau (`https`, port 443, ni query ni identifiants, espace = nom) ;
+   `--check` n'écrit rien et échoue si le fichier diffère ;
+3. le fichier produit (`oto/connector.json`) est commité. Le test « à jour » échoue s'il ne
+   correspond plus aux contrats, comme la sortie de la fabrique de `connectors`.
+
+L'authentification se déduit du schéma `http bearer` du document : `auth.kind: bearer`, un champ
+`token` secret tenu par le compte Oto, jamais rempli dans la définition. Le paquet ne publie que
+ses sources TypeScript : le script les charge par le module runner de Vite (`runnerImport`, alias
+`@/` résolu comme dans les tests) ; Vitest les transforme seul.
 
 L'équipe plateforme d'Oto enregistre ce fichier, d'abord en contrôle à blanc, puis pour de bon.
 Chaque enregistrement crée une version, et l'on peut revenir à une précédente.
 
-## Fichiers (à écrire)
+## Fichiers
 
 | Source (starter) | Destination | Rôle |
 |---|---|---|
-| `api-keys-migration.sql` | `supabase/migrations/<horodatage>_api_keys.sql` | table des clés (ADR-003), RLS |
-| `api-key.ts` | `src/lib/api/api-key.ts` | vérification d'une clé, acteur de l'appel |
-| `api-route.ts` | `src/lib/api/route.ts` | l'adaptateur commun : clé, Zod, service, erreurs normalisées |
-| `example-route.ts` | `src/app/api/v1/status/route.ts` | une route d'exemple, sur le service de `get-status` |
-| `contract.ts` | `src/lib/api/contract.ts` | déclaration du contrat d'une route (méthode, chemin, schémas, exemple, classe) |
+| `api-keys-migration.sql` | `supabase/migrations/<horodatage>_api_keys.sql` | table `api_keys` (ADR-003), RLS, privilèges par colonne, fonction `verify_api_key` |
+| `api-key.ts` | `src/lib/api/api-key.ts` | clé (forme, hachage), vérification en base, jeton signé de la personne : tout le choix d'option d'ADR-003 tient ici |
+| `api-route.ts` | `src/lib/api/route.ts` | `apiRoute` : clé, `safeParse` du contrat, service, erreurs `{ error: { code, message } }`, journal ; `ApiError` pour un refus métier 403, 404, 409, 422 |
+| `example-route.ts` | `src/app/api/v1/status/route.ts` | `GET /api/v1/status`, sur le service de `get_status` |
+| `contract.ts` | `src/lib/api/contract.ts` | `defineContract`, `API_CONTRACTS`, `OTO_CONNECTOR` (identité à personnaliser) |
 | `oto-definition.mjs` | `scripts/oto-definition.mjs` | génération de `oto/connector.json` |
-| `api-keys-page.tsx` | `src/app/(app)/settings/api-keys/page.tsx` | créer, nommer, révoquer ses clés ; la clé ne se montre qu'une fois |
-| `api-v1-test.ts` | `tests/unit/api-v1.test.ts` | clé refusée, entrée invalide, parité avec l'outil MCP, définition à jour |
+| `schemas-api-keys.ts` | `src/lib/schemas/api-keys.ts` | schémas partagés du formulaire et des actions |
+| `api-keys-service.ts` | `src/lib/services/api-keys-service.ts` | lister, créer (clé rendue une fois), révoquer, sous le client de la personne |
+| `api-keys-actions.ts` | `src/lib/actions/api-keys.ts` | `createApiKeyAction`, `revokeApiKeyAction` |
+| `api-key-create-form.tsx` | `src/components/api-keys/api-key-create-form.tsx` | formulaire de création, clé montrée une seule fois |
+| `api-key-revoke-button.tsx` | `src/components/api-keys/api-key-revoke-button.tsx` | révocation confirmée |
+| `api-keys-page.tsx` | `src/app/(dashboard)/settings/api-keys/page.tsx` | écran « Clés d'API » : créer, nommer, révoquer ses clés |
+| `api-v1-test.ts` | `tests/unit/api-v1.test.ts` | clé absente, mal formée, révoquée ou expirée (401), entrée invalide (400), parité avec l'outil MCP, jetons HS256 et ES256, routes couvertes par un contrat, définition à jour |
+| `api-keys-db-test.ts` | `tests/integration/api-keys-db.test.ts` | sur Supabase **local** seulement (`API_KEYS_DB_TEST=1`) : RLS, hachage SQL = hachage TS, révoquée et expirée refusées, dernier usage, jeton accepté par l'API de données et RLS de la personne |
 
-Dépendance ajoutée : `@otomata_tech/connectors` (épinglé par tag GitHub, comme le font ses hôtes),
-pour `fromOpenApi` et `validate` au seul moment de la génération.
+Le route group est `(dashboard)`, celui du template ; un projet qui l'a renommé adapte la
+destination de l'écran.
+
+## Installation (story de setup)
+
+1. Starter `supabase-auth` installé, puis les fichiers ci-dessus.
+2. Dépendances de développement (génération et tests seulement, rien au runtime) :
+
+   ```bash
+   pnpm add -D "@otomata_tech/connectors@github:oto-now/connectors#<sha du tag vX.Y.Z>&path:/ts" ajv
+   ```
+
+   Épingle par le sha du dernier tag (éprouvé : `v1.259.0`, `03ff7c1259e7717de0306a63bcfff90f47c02bed`),
+   comme les hôtes du paquet (`docs/release.md` du dépôt `connectors`), et ligne dans
+   `tech-stack.md`. `ajv` est le validateur JSON Schema que le profil reçoit en paramètre.
+3. `package.json` : `"oto:definition": "node scripts/oto-definition.mjs"`.
+4. `OTO_CONNECTOR` de `contract.ts` : nom `custom_<produit>`, libellé, description, adresse
+   publique `https://<domaine>/api/v1`. Puis `pnpm oto:definition` et commit de `oto/connector.json`.
+5. Variables d'environnement du serveur (jamais `NEXT_PUBLIC_`), une des deux :
+   - `SUPABASE_JWT_SIGNING_KEY` : clé privée JWK (ES256 ou RS256, avec son `kid`), importée dans
+     le projet Supabase (Authentication, JWT Keys) et **en usage** : elle doit être la clé
+     courante ou une clé précédemment utilisée, non révoquée. Une clé en attente (« standby »)
+     ne signe rien que Supabase accepte. Générée par `supabase gen signing-key --algorithm ES256` ;
+   - `SUPABASE_JWT_SECRET` : le secret partagé historique (HS256), projet qui ne l'a pas révoqué,
+     ou Supabase local.
+
+   À ajouter à `.env.example` sans valeur.
+6. `src/components/nav-items.ts` : `{ href: "/settings/api-keys", label: "Clés d'API", icon: Key }`.
+7. `component-registry.md` : les deux composants, les deux actions, les schémas, le service, et une
+   table « API `/api/v1` » (`apiRoute`, `ApiError`, `defineContract`, `API_CONTRACTS`,
+   `OTO_CONNECTOR`, `authenticateApiKey`, `generateApiKey`, `hashApiKey`). `check:framework`
+   refuse un composant absent du registry.
+8. Le proxy de `supabase-auth` laisse `/api` public : la route fait sa propre auth (401 +
+   `WWW-Authenticate: Bearer`), rien à changer.
+
+Une nouvelle route : son service, son schéma, son contrat dans `API_CONTRACTS`, le fichier
+`route.ts` d'une ligne (`apiRoute(contrat, (caller, input) => service(caller, input))`), puis
+`pnpm oto:definition`.
 
 ## Sécurité
 
-- **Clé** : générée par l'application, montrée une seule fois, gardée **hachée**, préfixe visible
+- **Clé** : `ak_<préfixe de 8>_<43 caractères>` (256 bits), générée par l'application, montrée une
+  seule fois, gardée **hachée** (SHA-256, colonne non lisible par la personne), préfixe visible
   pour la reconnaître, révocable, avec sa date de dernier usage. Jamais dans un log ni dans une
   réponse.
-- **Droits** : un appel par clé n'a jamais plus de droits que la personne qui l'a créée, dans son
-  organisation, et la RLS reste la frontière (ADR-003). `service_role` reste interdit.
+- **Vérification** : `verify_api_key(p_key)`, `SECURITY DEFINER`, appelable par `anon`, reçoit la
+  clé entière et la hache elle-même (un hachage volé ne sert à rien) ; révocation et expiration
+  relues à chaque appel.
+- **Droits** : un appel par clé n'a jamais plus de droits que la personne qui l'a créée : jeton
+  `authenticated` de 5 minutes à son nom (claim `api_key` pour le journal), la RLS reste la
+  frontière (ADR-003). `service_role` reste interdit.
 - **Fichiers** : un lien signé court, par appel, jamais un lien permanent.
-- **Journal** : chaque appel par clé est attribué à la clé et à sa personne.
+- **Journal** : chaque appel par clé est attribué à la clé et à sa personne (préfixe, id de clé,
+  personne, statut), sur la sortie du serveur.
 - **Entrées** : non fiables, comme un formulaire public. Zod partout ; l'appartenance à
   l'organisation est garantie par la RLS et par le service.
 
 ## Critères de fin de la story de setup
 
-- [ ] Une clé créée à l'écran appelle `GET /api/v1/status` avec succès. Révoquée, elle reçoit 401.
-- [ ] Une route refuse une entrée invalide en 400, avec le message du schéma.
-- [ ] La même capacité répond pareil par l'outil MCP et par la route (test de parité).
-- [ ] `pnpm oto:definition` produit une définition que `validate` accepte, et le test « à jour » passe.
-- [ ] Le contrôle à blanc d'Oto (`save_private_connector`, premier temps) ne remonte aucun problème.
+Éprouvés sur la copie jetable du 2026-12-01 (« Statut ») ; à rejouer sur le projet :
+
+- [x] Une clé créée à l'écran appelle `GET /api/v1/status` avec succès. Révoquée, elle reçoit 401.
+- [x] Une route refuse une entrée invalide en 400, avec le message du schéma.
+- [x] La même capacité répond pareil par l'outil MCP et par la route (test de parité).
+- [x] `pnpm oto:definition` produit une définition que `validate` accepte, et le test « à jour » passe.
+- [ ] Le contrôle à blanc d'Oto (`save_private_connector`, premier temps) ne remonte aucun problème :
+  à faire sur un vrai projet (équipe plateforme d'Oto).
 - [ ] Dans l'organisation Oto de test, une clé posée à l'écran Connecteurs fait répondre la fonction
-  depuis un assistant.
+  depuis un assistant : à faire sur un vrai projet.
 
 ## Points ouverts
 
-1. **Comment un appel par clé agit sous les droits d'une personne sans `service_role`** :
-   ADR-003 du template, « Clé d'API des appels machine » (proposé).
-2. **Clé par personne ou clé d'organisation.** Une clé par personne (mode `byo_user` d'Oto) garde
-   le journal nominatif. Une clé d'organisation (`byo_org`) est plus simple pour une petite équipe,
-   mais agit sous une personne technique. Le starter prévoit les deux, la clé par personne par
-   défaut.
+1. **Option d'ADR-003** : l'option 1 (jeton court signé par l'application) est écrite en
+   hypothèse, ADR toujours « proposé ». Elle oblige un projet aux clés asymétriques à **importer**
+   sa propre clé de signature et à la mettre en usage (rotation), ce qui coûte à défaire. La doc
+   Supabase prévient aussi : « If you mint your own JWTs using a key you've imported, the
+   verification may fail » ; éprouvé en local (CLI 3.5.0), à confirmer sur le projet réel.
+2. **Clé par personne ou clé d'organisation.** Le starter ne fait que la clé par personne (mode
+   `byo_user` d'Oto, journal nominatif). Une clé d'organisation (`byo_org`) agit sous une personne
+   technique : choix visible par le client, non tranché. Le template n'a pas de table
+   d'organisations ; la clé porte la personne, et l'organisation vient de la RLS du projet.
+3. **Expiration à l'écran.** La colonne `expires_at` existe et une clé expirée est refusée, mais
+   l'écran ne propose pas d'échéance (toute clé créée à l'écran est sans fin) : choix visible par
+   le client, non tranché.
+4. **Débit.** Aucune limite de débit sur `/api/v1` (`security-patterns.md § Rate Limiting` : 60 par
+   minute et par personne, store partagé). À poser par le projet avec son store.
+5. **Parité en `verbose`.** Tant que l'auth du canal MCP n'est pas activée (`TODO(S01)` de
+   `src/mcp/tools/get-status.ts`), l'outil appelle `getStatus(null, …)` et la route
+   `getStatus(appelant, …)` : le détail par composant diffère. Le test de parité compare donc
+   l'appel non détaillé.

@@ -50,6 +50,44 @@ Option 1, avec quatre garde-fous :
 
 À confirmer sur le projet Supabase réel : le mode de signature des jetons, et la durée minimale admise.
 
+## Hypothèse retenue par le starter (2026-12-01, à valider par JB)
+
+Le starter `oto-private-connector` applique l'option 1, avec ses quatre garde-fous, **en
+hypothèse** : le statut reste « Proposé ». Tout le choix tient dans `src/lib/api/api-key.ts` et la
+fonction SQL `verify_api_key` ; passer à l'option 2 ou 3 ne change ni l'adaptateur des routes ni
+les services.
+
+- **Vérification de la clé** : avant elle, personne n'est connu, la RLS ne peut rien exprimer. Une
+  seule fonction `SECURITY DEFINER`, `verify_api_key(p_key)`, appelable par `anon`, reçoit la clé
+  entière, la hache elle-même (un hachage volé ne sert à rien), relit révocation et expiration et
+  pose la date de dernier usage. C'est le seul point où l'option 1 emprunte à l'option 2 ; les
+  opérations, elles, passent par les services sous la RLS.
+- **Jeton** : 5 minutes, `role` et `aud` `authenticated`, `sub` la personne, `iss`
+  `<projet>/auth/v1`, claim `api_key` (l'id de la clé, pour le journal). Client Supabase par
+  l'option `accessToken` de `supabase-js`.
+- **Deux modes de signature, choisis par la variable posée** : `SUPABASE_JWT_SIGNING_KEY` (JWK
+  privée ES256 ou RS256 et son `kid`) ou `SUPABASE_JWT_SECRET` (HS256).
+
+Vérifié dans la documentation Supabase le 2026-12-01 :
+- <https://supabase.com/docs/guides/auth/signing-keys> : deux régimes, le secret partagé historique
+  (HS256, « no longer recommended ») et les clés de signature (ES256, RS256, ou un secret HS256) ;
+  une clé peut être créée « by importing a private key » ; le `kid` de l'en-tête doit être celui
+  de la clé, la charge porter `role` et `exp` ; une clé en attente (« standby ») ne sert pas à
+  signer, seules les clés courante ou précédemment utilisées sont acceptées ; la clé privée d'une
+  clé générée par Supabase ne s'extrait pas ; le secret historique s'extrait et ne se supprime pas,
+  le révoquer coupe `anon` et `service_role` historiques.
+- <https://supabase.com/docs/guides/auth/jwts> : un jeton qu'on émet soi-même se passe au client par
+  `accessToken` ; mise en garde « If you mint your own JWTs using a key you've imported, the
+  verification may fail ».
+
+Conséquence : un projet en clés asymétriques générées par Supabase ne peut pas signer ; il doit
+importer sa propre clé et la mettre en usage (rotation), un geste coûteux à défaire. Éprouvé en
+local (CLI Supabase 3.5.0) dans les deux modes : HS256 (secret local) et ES256 (clé de
+`supabase gen signing-key`, posée par `signing_keys_path`) ; le jeton est accepté par l'API de
+données et la RLS de la personne s'applique. Piège trouvé : la JWK écrite par la CLI porte
+`key_ops: ["sign", "verify"]`, que WebCrypto refuse sur une clé privée ; `api-key.ts` n'importe
+que la matière de la clé (test unitaire dédié).
+
 ## Conséquences
 
 - Une table `api_keys` (personne, organisation, préfixe, hachage, nom, création, dernier usage,

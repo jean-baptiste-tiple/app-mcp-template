@@ -32,6 +32,8 @@ server.registerTool("archive_document", {
 
 Toute nouvelle capacité = 1 fonction service + 2 adaptateurs (action + tool). Si un des deux manque, le dire dans la story.
 
+**Connecteur privé Oto activé** (ADR-003) : une capacité exposée à Oto a **3 adaptateurs** (action + tool + route `/api/v1` déclarée par son contrat, `apiRoute`). Mode d'emploi : `.method/starters/oto-private-connector/README.md`.
+
 **Plateforme Otomata activée** (ADR-001) : l'adaptateur MCP est une fonction ERP (`defineErpFunction`), jamais un tool ; sections 2.1, 3 et 5 ne s'appliquent plus (outils et instructions figés par le paquet). Mode d'emploi : `.method/starters/oto-platform/README.md`.
 
 ## 2. AX — le serveur se présente (découverte par l'agent)
