@@ -10,6 +10,12 @@
 **Fichiers :** Liste des fichiers créés/modifiés
 -->
 
+## [2026-12-02] — Sécurité : cross-spawn 7.1.2
+**Quoi :** `cross-spawn` 7.0.6 → 7.1.2 dans le lockfile (dépendance d'ESLint et du client MCP, développement seulement).
+**Pourquoi :** injection de commandes sous Windows (GHSA-ghv9-86vm-4v8m, critique).
+**Problèmes :** restent deux alertes modérées sur `minimatch` 10, tiré par `typescript-eslint` : la version corrigée (11) est hors de sa plage, à reprendre quand il la prendra.
+**Fichiers :** `pnpm-lock.yaml`, `docs/changelog.md`
+
 ## [2026-12-02] — Connecteur privé Oto : contraintes confirmées par l'équipe Oto
 **Quoi :** le README du starter ajoute le domaine définitif à choisir avant de distribuer les clés (un changement les invalide toutes), la réponse de 4 Mio au plus, l'absence de redirection suivie, le nom unique sur l'instance, l'absence de logo, et la version 2.2.0 d'Oto suffisante.
 **Pourquoi :** réponse d'Alexis Laporte sur le connecteur privé de 99deco.
