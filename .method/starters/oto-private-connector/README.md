@@ -4,8 +4,8 @@
 (`git archive` de 013a2fc), starter `supabase-auth` installé, Supabase local : migration, RLS, clé
 révoquée et expirée refusées, jeton signé accepté par l'API de données en HS256 **et** en ES256,
 route `/api/v1/status` appelée avec une clé créée à l'écran (200) puis révoquée (401), définition
-générée et validée par le profil Custom API. La clé d'API suit l'option 1 d'ADR-003, **en
-hypothèse** (ADR toujours « proposé »). Restent à faire sur un vrai projet : le contrôle à blanc
+générée et validée par le profil Custom API. La clé d'API suit l'option 1 d'ADR-003
+(acceptée le 2026-12-02). Restent à faire sur un vrai projet : le contrôle à blanc
 d'Oto et la clé posée dans une organisation Oto (« Points ouverts »).
 
 Ce starter expose les opérations métier de l'application comme **connecteur privé** d'une
@@ -206,23 +206,23 @@ Une nouvelle route : son service, son schéma, son contrat dans `API_CONTRACTS`,
 - [ ] Dans l'organisation Oto de test, une clé posée à l'écran Connecteurs fait répondre la fonction
   depuis un assistant : à faire sur un vrai projet.
 
+## Décisions (JB, 2026-12-02)
+
+- **Jeton court** signé à chaque appel (ADR-003, option 1) : rien à renouveler pendant une session.
+- **Clé par personne** (`byo_user`), pas de clé d'organisation. La clé porte la personne ;
+  l'organisation vient de la RLS du projet.
+- **Clé sans échéance** : l'écran ne propose pas de durée, une clé vaut jusqu'à sa révocation.
+
 ## Points ouverts
 
-1. **Option d'ADR-003** : l'option 1 (jeton court signé par l'application) est écrite en
-   hypothèse, ADR toujours « proposé ». Elle oblige un projet aux clés asymétriques à **importer**
-   sa propre clé de signature et à la mettre en usage (rotation), ce qui coûte à défaire. La doc
-   Supabase prévient aussi : « If you mint your own JWTs using a key you've imported, the
-   verification may fail » ; éprouvé en local (CLI 3.5.0), à confirmer sur le projet réel.
-2. **Clé par personne ou clé d'organisation.** Le starter ne fait que la clé par personne (mode
-   `byo_user` d'Oto, journal nominatif). Une clé d'organisation (`byo_org`) agit sous une personne
-   technique : choix visible par le client, non tranché. Le template n'a pas de table
-   d'organisations ; la clé porte la personne, et l'organisation vient de la RLS du projet.
-3. **Expiration à l'écran.** La colonne `expires_at` existe et une clé expirée est refusée, mais
-   l'écran ne propose pas d'échéance (toute clé créée à l'écran est sans fin) : choix visible par
-   le client, non tranché.
-4. **Débit.** Aucune limite de débit sur `/api/v1` (`security-patterns.md § Rate Limiting` : 60 par
+1. **Clé de signature importée.** Un projet Supabase aux clés asymétriques doit importer sa propre
+   clé de signature et la mettre en usage (rotation) : à faire à la création du projet, avant les
+   premiers utilisateurs. La doc Supabase prévient : « If you mint your own JWTs using a key you've
+   imported, the verification may fail » ; éprouvé en local (CLI 3.5.0), à confirmer sur le projet
+   réel.
+2. **Débit.** Aucune limite de débit sur `/api/v1` (`security-patterns.md § Rate Limiting` : 60 par
    minute et par personne, store partagé). À poser par le projet avec son store.
-5. **Parité en `verbose`.** Tant que l'auth du canal MCP n'est pas activée (`TODO(S01)` de
+3. **Parité en `verbose`.** Tant que l'auth du canal MCP n'est pas activée (`TODO(S01)` de
    `src/mcp/tools/get-status.ts`), l'outil appelle `getStatus(null, …)` et la route
    `getStatus(appelant, …)` : le détail par composant diffère. Le test de parité compare donc
    l'appel non détaillé.

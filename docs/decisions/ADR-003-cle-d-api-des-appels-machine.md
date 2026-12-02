@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | **Date** | 2026-12-01 |
-| **Statut** | Proposé |
+| **Statut** | Accepté (JB, 2026-12-02) |
 | **Décideur(s)** | JB |
 
 ## Contexte
@@ -39,21 +39,29 @@ clé, retrouver la personne et l'organisation qu'elle représente, et agir avec 
    - Contre : journal non nominatif (« le robot » au lieu de la personne) ; un compte de plus à tenir
      par organisation ; pas de clé par personne.
 
-## Recommandation
+## Décision
 
-Option 1, avec quatre garde-fous :
+Option 1 (JB, 2026-12-02), avec quatre garde-fous :
 - la clé de signature vit au coffre du serveur, jamais dans le code ni le client ;
 - le jeton signé ne dure que le temps de l'appel (5 minutes au plus) et porte le rôle `authenticated`
   seul ;
 - la clé d'API est relue en base à chaque appel (révocation immédiate), avec sa date de dernier usage ;
 - un test vérifie qu'un appel par clé ne voit que l'organisation de sa personne.
 
-À confirmer sur le projet Supabase réel : le mode de signature des jetons, et la durée minimale admise.
+Les 5 minutes sont la durée du jeton, pas celle du travail : un jeton neuf est signé à **chaque
+appel**, sans rien à renouveler ni à reconnecter. Une session d'une heure enchaîne autant de jetons
+que d'appels ; seule une opération unique de plus de 5 minutes serait coupée.
 
-## Hypothèse retenue par le starter (2026-12-01, à valider par JB)
+Deux autres choix de JB du même jour :
+- **une clé par personne** (mode `byo_user` d'Oto), jamais une clé d'organisation : le journal dit
+  qui a agi, et un départ ne coupe que la clé de la personne ;
+- **clé sans échéance** : elle vaut jusqu'à sa révocation à l'écran, qui ne propose pas de durée.
 
-Le starter `oto-private-connector` applique l'option 1, avec ses quatre garde-fous, **en
-hypothèse** : le statut reste « Proposé ». Tout le choix tient dans `src/lib/api/api-key.ts` et la
+À confirmer sur le projet Supabase réel : le mode de signature des jetons.
+
+## Mise en œuvre dans le starter
+
+Le starter `oto-private-connector` applique l'option 1, avec ses quatre garde-fous. Tout le choix tient dans `src/lib/api/api-key.ts` et la
 fonction SQL `verify_api_key` ; passer à l'option 2 ou 3 ne change ni l'adaptateur des routes ni
 les services.
 

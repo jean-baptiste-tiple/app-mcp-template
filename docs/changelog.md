@@ -10,6 +10,11 @@
 **Fichiers :** Liste des fichiers créés/modifiés
 -->
 
+## [2026-12-02] — ADR-003 accepté : clé d'API du connecteur privé Oto
+**Quoi :** ADR-003 passe en « Accepté » : jeton court signé à chaque appel (rien à renouveler pendant une session), une clé par personne, clé sans échéance. Les points ouverts tranchés du README du starter deviennent des décisions ; restent la clé de signature importée à confirmer sur un projet réel, la limite de débit et la parité en `verbose`.
+**Pourquoi :** décisions JB du 2026-12-02, avant le premier projet réel (99deco).
+**Fichiers :** `docs/decisions/ADR-003-cle-d-api-des-appels-machine.md`, `.method/starters/oto-private-connector/README.md`, `.method/starters/oto-private-connector/api-key.ts`, `CLAUDE.md`, `docs/changelog.md`
+
 ## [2026-12-01] — Starter « connecteur privé Oto » prêt
 **Quoi :** Les fichiers du starter `.method/starters/oto-private-connector/` sont écrits : table `api_keys` (RLS, privilèges par colonne, `verify_api_key`), `api-key.ts` (clé hachée, jeton Supabase de 5 minutes signé en HS256 ou ES256/RS256), adaptateur `apiRoute` des routes `/api/v1`, route d'exemple sur le service de `get_status`, contrats (`defineContract`, `API_CONTRACTS`), `scripts/oto-definition.mjs` (`pnpm oto:definition` : contrats → OpenAPI → `fromOpenApi` → `validate` de `@otomata_tech/connectors/custom-api`, épinglé par tag GitHub), écran « Clés d'API », tests unitaires et test de base locale. README passé à « prêt » (installation, points ouverts) ; ADR-003 porte l'option 1 en hypothèse, sources Supabase citées, statut inchangé ; `mcp-patterns.md § 1` : trois adaptateurs avec ce starter. `supabase-auth/auth-layout.tsx` : `min-h-screen` → `min-h-dvh`, qui faisait échouer `check:framework` dans tout projet installant le starter.
 **Pourquoi :** suite du starter proposé : un ERP issu du template sert ses opérations à l'Oto d'un client.

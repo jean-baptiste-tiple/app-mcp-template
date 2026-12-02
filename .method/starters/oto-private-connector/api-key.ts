@@ -1,4 +1,4 @@
-// Clé d'API des appels machine (starter connecteur privé Oto, ADR-003, option 1 en hypothèse) :
+// Clé d'API des appels machine (starter connecteur privé Oto, ADR-003, option 1) :
 // la clé est relue en base à chaque appel, puis l'application signe pour sa personne un jeton
 // Supabase de 5 minutes, rôle `authenticated`. Le service reçoit un client à ce jeton : la RLS
 // s'applique comme à l'écran, `service_role` n'est jamais utilisé.
