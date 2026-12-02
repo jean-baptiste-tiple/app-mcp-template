@@ -10,6 +10,11 @@
 **Fichiers :** Liste des fichiers créés/modifiés
 -->
 
+## [2026-12-02] — Connecteur privé Oto : contraintes confirmées par l'équipe Oto
+**Quoi :** le README du starter ajoute le domaine définitif à choisir avant de distribuer les clés (un changement les invalide toutes), la réponse de 4 Mio au plus, l'absence de redirection suivie, le nom unique sur l'instance, l'absence de logo, et la version 2.2.0 d'Oto suffisante.
+**Pourquoi :** réponse d'Alexis Laporte sur le connecteur privé de 99deco.
+**Fichiers :** `.method/starters/oto-private-connector/README.md`, `docs/changelog.md`
+
 ## [2026-12-02] — ADR-003 accepté : clé d'API du connecteur privé Oto
 **Quoi :** ADR-003 passe en « Accepté » : jeton court signé à chaque appel (rien à renouveler pendant une session), une clé par personne, clé sans échéance. Les points ouverts tranchés du README du starter deviennent des décisions ; restent la clé de signature importée à confirmer sur un projet réel, la limite de débit et la parité en `verbose`.
 **Pourquoi :** décisions JB du 2026-12-02, avant le premier projet réel (99deco).

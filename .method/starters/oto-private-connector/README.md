@@ -38,6 +38,10 @@ organisation Oto par son connecteur privé.
 - L'application est servie sur une **adresse publique en `https`, port 443**. Oto refuse une adresse
   interne, `http`, ou un autre port, et le contrôle se refait à chaque appel. Une préversion à
   adresse changeante ne convient pas : la `base_url` est fixée dans la définition.
+- **Le domaine définitif est choisi avant de distribuer la première clé.** Oto lie chaque clé posée à
+  l'origine de `base_url` : un changement de domaine les invalide toutes, et chaque personne doit
+  reposer la sienne.
+- L'instance Oto est en version 2.2.0 ou plus (`bearer` en `byo_user`, `save_private_connector`).
 - Une organisation sur l'instance Oto, et quelqu'un de son équipe plateforme pour enregistrer la
   définition. Aujourd'hui, seule l'équipe plateforme d'Oto écrit une définition, par l'outil MCP
   d'administration (`admin_connector`, `save_private_connector`, dont le premier temps est un
@@ -81,12 +85,17 @@ La définition est un `connector.yaml` du format des connecteurs partagés, rest
 | `base_url` fixe, `https`, port 443, sans query | `https://<domaine>/api/v1` ; aucune adresse absolue ailleurs |
 | Chemin relatif par fonction, paramètres en chemin, query ou corps JSON | une route par opération, des noms stables (`/dossiers/{id}`, `/dossiers/{id}/bat`) |
 | 100 fonctions et 256 Ko au plus par définition | une définition par produit, pas par table |
+| Réponse de 4 Mio au plus | toute liste est paginée et bornée ; un contenu lourd passe par un lien |
+| Aucune redirection suivie | `base_url` est l'adresse finale : ni `www` vers domaine nu, ni barre finale, ni renvoi vers la page de connexion |
+| Nom de connecteur unique sur l'instance, espace égal au nom | `custom_<produit>` choisi avec l'équipe plateforme ; aucun logo possible (`logo_domain` n'est pas lu pour un connecteur privé) |
 | Un **exemple validé** par fonction, obligatoire | chaque schéma d'entrée porte au moins un exemple réaliste |
-| Pagination par curseur ou numéro de page lu dans la réponse | `{ items, next_cursor }` sur toute liste |
-| Aucune sortie en fichier (`output.file` refusé) | un document produit (PDF…) est rendu comme **lien signé** du stockage, court (minutes) |
-| Aucune valeur secrète dans la définition | la clé vient du compte Oto, jamais d'une constante |
+| Pagination par curseur ou numéro de page lu dans la réponse, jamais par une URL | `{ items, next_cursor }` sur toute liste, pas de lien « page suivante » |
+| Aucune sortie en fichier (`output.file` refusé) | un document produit (PDF…) est rendu comme **lien signé** du stockage, court (minutes) ; pour Oto c'est une simple chaîne, l'assistant le suit lui-même |
+| Aucune valeur secrète dans la définition, ni valeur fixe qui y ressemble | la clé vient du compte Oto, jamais d'une constante |
 | Authentification V1 : `none`, `api_key`, `bearer`, `basic`, `oauth2_client_credentials` | une clé d'API de l'application, envoyée en `Authorization: Bearer` (ADR-003) |
 | Les erreurs sont lues par statut | 400 (entrée), 401 (clé refusée), 403 (droit), 404, 409 (état métier), 422 (règle métier) ; corps `{ error: { code, message } }`, message lisible par un assistant |
+
+Contraintes confirmées par l'équipe plateforme d'Oto (Alexis Laporte, 2026-12-02).
 
 Côté Oto, les fonctions sont servies sous l'espace de l'organisation : `custom_<produit>.<fonction>`
 pour une lecture, `custom_<produit>_act.<fonction>` pour une écriture. Une écriture passe par la
