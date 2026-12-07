@@ -16,7 +16,9 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Majeure épinglée : `latest` est passé en v3 sans prévenir et a changé la cible de
+          # `db push` (pile locale par défaut). Monter de majeure = relire les options ci-dessous.
+          version: 3.x
 
       - name: Link Supabase project
         run: supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
@@ -25,7 +27,8 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
 
       - name: Push migrations
-        run: echo "y" | supabase db push
+        # CLI v3 : sans --remote, la commande vise la pile locale (Docker) ; --yes remplace le « y » envoyé par pipe.
+        run: supabase db push --remote --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}

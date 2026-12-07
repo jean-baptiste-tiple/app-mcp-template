@@ -80,7 +80,8 @@ Garder `src/lib/services/` : c'est là que vit la logique, appelée par le web e
 
 `pnpm check:framework` échoue tant que `CLAUDE.md § Projet` et la section « Canal MCP » de
 `README.md` citent `src/mcp/` : les réécrire dans la même story, avec la table « Helpers MCP » de
-`component-registry.md` et les globs des tags `mcp` et `selfhost` de `_index.md`.
+`component-registry.md`. Les globs du tag `mcp` restent : sans `src/mcp/`, `check:framework` le
+sait non installé (`_index.md § Capacités non installées`).
 
 Constaté le 2026-10-03 sur un clone du template, paquet 1.4.0, hôte de référence copié **en
 entier** (`src/` d'oto-pkg au tag `v1.4.0`, coque du template retirée) : `verify`, `build`,

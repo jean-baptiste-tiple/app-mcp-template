@@ -16,8 +16,9 @@ CREATE TABLE public.api_keys (
   revoked_at timestamptz
 );
 
--- 2. Index (key_hash : index de sa contrainte UNIQUE, lu à chaque appel)
-CREATE INDEX idx_api_keys_user_id ON public.api_keys(user_id);
+-- 2. Index (key_hash : index de sa contrainte UNIQUE, lu à chaque appel). La liste de l'écran filtre
+-- par personne et trie par date de création (`listApiKeys`) : un seul index composé sert les deux.
+CREATE INDEX idx_api_keys_user_created_at ON public.api_keys(user_id, created_at DESC);
 
 -- 3. RLS : chacun ne voit, ne crée et ne révoque que ses clés. Aucune suppression : une clé
 -- révoquée reste, pour le journal.

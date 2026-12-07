@@ -38,9 +38,9 @@ NEXT_PUBLIC_SITE_URL=
 ```
 1. Développer la migration en local
 2. Tester : supabase db reset (local)
-3. Appliquer en staging : supabase db push --linked
+3. Appliquer en staging : supabase db push --remote (CLI v3 : sans --remote, la cible est la pile locale)
 4. Vérifier en staging
-5. Appliquer en prod : supabase db push --linked (projet prod)
+5. Appliquer en prod : supabase db push --remote (projet prod lié)
 ```
 
 ### Règles

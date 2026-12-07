@@ -23,7 +23,8 @@ const ROOT = process.env.CLAUDE_PROJECT_DIR ?? join(dirname(fileURLToPath(import
 const DIR = process.env.LONG_RUN_DIR ?? join(ROOT, '.claude/.long-run')
 
 const WRITE_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit'])
-// Les commandes qui passent par `long-run` (scripts de package.json).
+// Les commandes qui passent par `long-run` (scripts de package.json). `mcp:smoke` n'existe que si
+// le canal MCP est installé : retiré, le script manque et ce motif ne voit simplement rien passer.
 const LONG_RUN =
   /(?:^|[\s;&|])(?:pnpm|npm|yarn)\s+(?:run\s+)?(?:verify|verify:cached|build|test:e2e|ui:shots|mcp:smoke)(?![\w.-])/
 

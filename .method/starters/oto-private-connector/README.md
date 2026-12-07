@@ -26,11 +26,30 @@ jamais par défaut.
 | Où vit Oto | sur une instance Oto à part | nulle part | **dans** l'application |
 | Ce que l'assistant branche | le connecteur Oto | le connecteur de l'application | le connecteur de l'application, qui devient un Oto |
 | Widgets dans la conversation | non | oui | oui |
-| Compatible avec ce starter | — | **oui, les deux ensemble** | non : `oto-platform` sert déjà les fonctions métier |
+| Compatible avec ce starter | — | **oui, ensemble, ou retiré au profit du connecteur** | non : `oto-platform` sert déjà les fonctions métier |
 
-Ce starter **s'ajoute** au canal MCP du template, il ne le remplace pas. Une application peut servir
-ses outils MCP à ses utilisateurs directs (avec ses widgets), et les mêmes opérations à une
-organisation Oto par son connecteur privé.
+Par défaut, ce starter **s'ajoute** au canal MCP du template : une application peut servir ses
+outils MCP à ses utilisateurs directs (avec ses widgets), et les mêmes opérations à une
+organisation Oto par son connecteur privé. Il peut aussi **le remplacer** (§ ci-dessous).
+
+### Connecteur seul, canal MCP du template retiré
+
+**Quand** : tous les assistants du client passent par Oto (aucun utilisateur ne branche
+l'application directement), et aucun widget n'est attendu dans la conversation. Décision de
+cadrage, écrite dans un **ADR du projet** (« Assistant par Oto, canal MCP du template retiré ») :
+contexte, raison du retrait, liste retirée, une capacité = un service et deux adaptateurs (Server
+Action, route `/api/v1`). Modèle : ADR-006 de 99deco.
+
+**À retirer**, dans la story de setup :
+- `src/mcp/`, `src/app/api/mcp/`, `src/app/.well-known/` et les rewrites `oauth-protected-resource` de `next.config.ts` ;
+- `widgets/`, le script `widgets:build` (et son appel dans `build`), `-p widgets/tsconfig.json` de `type-check`, `"widgets"` de l'`exclude` de `tsconfig.json` ;
+- `scripts/smoke-mcp.mjs`, les scripts `mcp:smoke` et `mcp:inspect`, les tests `mcp-*` de `tests/` ;
+- les dépendances `@modelcontextprotocol/*` et `mcp-handler`, et leurs lignes de `tech-stack.md` ;
+- dans `api-v1-test.ts`, le test de parité avec l'outil MCP (la parité se teste entre action et route) ;
+- `CLAUDE.md § Projet`, la section « Canal MCP » de `README.md` et la table « Helpers MCP » de `component-registry.md`, qui citent `src/mcp/`.
+
+Les globs du tag `mcp` restent dans `_index.md` : sans `src/mcp/`, `check:framework` le sait non
+installé, et le tag `oto-connector` continue de charger les règles de parité (`_index.md § Capacités non installées`).
 
 ## Prérequis
 

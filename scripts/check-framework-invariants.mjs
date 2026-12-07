@@ -8,10 +8,78 @@
  * « Le framework se décrit-il correctement ? » d'un côté, « ses garanties sont-elles encore
  * branchées ? » de l'autre. Le second est le seul à pouvoir échouer sur un projet dont la
  * documentation est parfaite.
+ *
+ * Exception : `verifierGlobsVivants` (cohérence documentaire) vit ici parce que `check-framework`
+ * s'exécute à l'import et ne peut pas être testé ; il dépend de l'arbre (capacités installées).
  */
 import { existsSync, readdirSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { verifierManifeste } from './sync-method.mjs'
+
+/** Dossier dont dépend un glob : `src/mcp/**` → `src/mcp`, `scripts/smoke-mcp.mjs` → `scripts`. */
+const dossierDuGlob = (g) => {
+  const prefix = g.split(/[*?[]/)[0]
+  return prefix.endsWith('/') ? prefix.slice(0, -1) : dirname(prefix)
+}
+
+/**
+ * Tags du tableau « Capacités non installées » de `_index.md` qui ne sont PAS installés ici.
+ * Une ligne dont la colonne « Vérifiable par » dit « dossier `X` présent » est évaluée : son tag
+ * n'est non installé que si le dossier manque. C'est le cas du canal MCP, installé par défaut
+ * mais retirable (connecteur privé Oto, plateforme Otomata) : le lister sans condition aurait
+ * cessé de vérifier ses globs dans le template, où il est installé. Les autres lignes restent non
+ * installées tant qu'elles figurent dans le tableau.
+ */
+export function tagsNonInstalles(indexSrc, ROOT) {
+  const section = /## Capacités non installées([\s\S]*?)(?=\n## |$)/.exec(indexSrc)?.[1] ?? ''
+  const nonInstalles = new Set()
+  for (const ligne of section.split('\n')) {
+    if (!ligne.startsWith('|') || /^\|[\s|:-]+\|$/.test(ligne)) continue
+    const cells = ligne.split('|').slice(1, -1)
+    const noms = [...(cells[0] ?? '').matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1])
+    const dossier = /dossier `([^`]+)` présent/.exec(cells.at(-1) ?? '')?.[1]
+    if (dossier && existsSync(join(ROOT, dossier.replace(/\/$/, '')))) continue
+    for (const n of noms) nonInstalles.add(n)
+  }
+  return nonInstalles
+}
+
+/**
+ * Globs morts : un glob dont le dossier n'existe pas ne matchera jamais, c'est ce qui arrive quand
+ * `src/lib/actions/` devient `src/features/*\/actions/`. Exemptés : les globs d'un tag non
+ * installé, et un glob d'un autre tag couvert par un glob mort d'un tag non installé
+ * (`widgets/**\/*.tsx` de `ui` quand le canal MCP est retiré).
+ * @param {{ROOT: string, indexSrc: string, tags: {tag: string, globs: string[]}[],
+ *          err: (m: string) => void, warn: (m: string) => void}} ctx
+ */
+export function verifierGlobsVivants({ ROOT, indexSrc, tags, err, warn }) {
+  const nonInstalles = tagsNonInstalles(indexSrc, ROOT)
+  const mort = (g) => {
+    const dir = dossierDuGlob(g)
+    return Boolean(dir) && dir !== '.' && !existsSync(join(ROOT, dir))
+  }
+  const dossiersAbsents = tags
+    .filter(({ tag }) => nonInstalles.has(tag))
+    .flatMap(({ globs }) => globs.filter(mort).map(dossierDuGlob))
+  const couvert = (g) => {
+    const dir = dossierDuGlob(g)
+    return dossiersAbsents.some((d) => dir === d || dir.startsWith(`${d}/`))
+  }
+
+  for (const { tag, globs } of tags) {
+    if (nonInstalles.has(tag)) continue
+    const morts = globs.filter(mort)
+    if (morts.length === globs.length) {
+      err(
+        `_index.md : tag \`${tag}\` — aucun de ses globs ne peut matcher (${morts.join(', ')}). ` +
+          `Corriger les chemins, ou déclarer le tag sous « ## Capacités non installées ».`
+      )
+      continue
+    }
+    const signales = morts.filter((g) => !couvert(g))
+    if (signales.length) warn(`_index.md : tag \`${tag}\` — glob(s) sans dossier correspondant : ${signales.join(', ')}`)
+  }
+}
 
 /**
  * @param {{ROOT: string, read: (p: string) => string, walk: (d: string, o?: string[]) => string[],

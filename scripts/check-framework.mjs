@@ -13,7 +13,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { verifierInvariants } from './check-framework-invariants.mjs'
+import { verifierGlobsVivants, verifierInvariants } from './check-framework-invariants.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CONV = join(ROOT, '.method/conventions')
@@ -122,29 +122,10 @@ for (const { tag, file, globs } of tags) {
   if (globs.length === 0) err(`_index.md : tag \`${tag}\` n'a aucun glob — il ne sera jamais routé automatiquement.`)
 }
 
-// Un glob dont le préfixe littéral ne correspond à rien sur le disque ne matchera jamais :
-// c'est ce qui arrive quand `src/lib/actions/` devient `src/features/*/actions/`. Le routing
-// meurt en silence et plus aucune convention ne se charge.
-const PROSPECTIFS = /## Capacités non installées([\s\S]*?)(?=\n## |$)/.exec(indexSrc)?.[1] ?? ''
-const tagsProspectifs = new Set([...PROSPECTIFS.matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1]))
-
-for (const { tag, globs } of tags) {
-  if (tagsProspectifs.has(tag)) continue
-  const morts = globs.filter((g) => {
-    const prefix = g.split(/[*?[]/)[0]
-    const dir = prefix.endsWith('/') ? prefix.slice(0, -1) : dirname(prefix)
-    if (!dir || dir === '.') return false
-    return !existsSync(join(ROOT, dir))
-  })
-  if (morts.length === globs.length) {
-    err(
-      `_index.md : tag \`${tag}\` — aucun de ses globs ne peut matcher (${morts.join(', ')}). ` +
-        `Corriger les chemins, ou déclarer le tag sous « ## Capacités non installées ».`
-    )
-  } else if (morts.length) {
-    warn(`_index.md : tag \`${tag}\` — glob(s) sans dossier correspondant : ${morts.join(', ')}`)
-  }
-}
+// Un glob dont le préfixe littéral ne correspond à rien sur le disque ne matchera jamais : le
+// routing meurt en silence et plus aucune convention ne se charge. Les capacités non installées
+// (`_index.md § Capacités non installées`) en sont exemptées ; le contrôle est testé dans le module.
+verifierGlobsVivants({ ROOT, indexSrc, tags, err, warn })
 
 // ---------------------------------------------- 3. conventions orphelines
 const declaredFiles = new Set([...tags.map((t) => t.file), ...BASE_CONVENTIONS])

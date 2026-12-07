@@ -36,7 +36,7 @@ pnpm add @supabase/supabase-js @supabase/ssr
 ```json
 "db:types": "npx supabase gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" > src/types/database.ts",
 "db:migrate": "npx supabase migration new",
-"db:push": "npx supabase db push",
+"db:push": "npx supabase db push --remote",
 "db:reset": "npx supabase db reset"
 ```
 

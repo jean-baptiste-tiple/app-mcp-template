@@ -143,7 +143,7 @@ DCR ouvert sur Internet : GoTrue limite déjà l'enregistrement. Ajouter un `rat
 - **`supabase-migrations.yml`** (starter `supabase-auth`) : `supabase link --project-ref` ne fonctionne qu'avec Supabase Cloud. Remplacer les deux étapes par :
   ```yaml
       - name: Push migrations
-        run: supabase db push --db-url "${{ secrets.SUPABASE_DB_URL }}"
+        run: supabase db push --db-url "${{ secrets.SUPABASE_DB_URL }}" --yes
   ```
   avec `SUPABASE_DB_URL=postgresql://postgres:<mdp>@<hôte>:5432/postgres`. Le port Postgres est filtré par Security Group, ouvert seulement depuis la CI (ou via bastion).
 - **`db:types`** : `npx supabase gen types typescript --db-url "$SUPABASE_DB_URL" > src/types/database.ts`.

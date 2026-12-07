@@ -47,7 +47,8 @@ méthode ci-dessous ne t'est pas répétée : elle s'applique toujours.
 1. Conventions chargées.
 2. Rayon d'impact (dès Standard).
 3. Diff résumé par fichier ; surfaces nouvelles et option plus simple écartée.
-4. Sorties des commandes (`verify`, et selon la tâche `test:e2e`, `build`, `mcp:smoke`), avec les
+4. Sorties des commandes (`verify`, et selon la tâche `test:e2e`, `build`, `mcp:smoke` si le canal
+   MCP est installé), avec les
    extraits d'erreur.
 5. Captures décrites (lot UI) et écarts au brief.
 6. Arbitrages remontés, non tranchés.

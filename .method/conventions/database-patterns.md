@@ -70,15 +70,19 @@ CREATE TRIGGER set_updated_at
   BEFORE UPDATE ON orders
   FOR EACH ROW
   EXECUTE FUNCTION moddatetime(updated_at);
+
+-- ROLLBACK:
+-- DROP TABLE IF EXISTS orders;
 ```
 
 ### Règles
 - **Jamais de modification manuelle** en base — toujours via migration
-- **Une migration n'est jamais rejouée.** La CLI Supabase applique chaque fichier exactement une fois (`supabase_migrations.schema_migrations`) : `IF NOT EXISTS` n'apporte rien et fait passer une migration en silence sur une table préexistante de forme différente, ce qui crée une dérive de schéma invisible entre staging et prod. Une migration qui ne peut pas s'appliquer doit échouer bruyamment.
+- **Une migration n'est jamais rejouée.** La CLI Supabase applique chaque fichier exactement une fois (`supabase_migrations.schema_migrations`). Sur ce qui porte une forme de données (`CREATE TABLE`, `ADD COLUMN`, `CREATE TYPE`), `IF NOT EXISTS` fait passer la migration en silence sur un objet préexistant de forme différente : dérive de schéma invisible entre staging et prod. Il y est interdit ; une migration qui ne peut pas s'appliquer doit échouer bruyamment. Admis : `CREATE INDEX IF NOT EXISTS` (le nom `idx_<table>_<colonnes>` porte sa définition), `CREATE EXTENSION IF NOT EXISTS` (souvent déjà présente sur Supabase), et `DROP ... IF EXISTS` partout (l'état visé, « absent », est le même). **Vérifiable :** `grep -nE "(CREATE TABLE|ADD COLUMN|CREATE TYPE) IF NOT EXISTS" supabase/migrations/*.sql` ne rend rien.
 - **Objets non idempotents par nature** (`CREATE POLICY`, `CREATE TRIGGER` : il n'existe pas de `IF NOT EXISTS` pour eux) → les précéder d'un `DROP ... IF EXISTS` explicite
 - **RLS activée et policies créées dans la même migration** que la table
 - **Toute policy `FOR UPDATE` déclare `WITH CHECK`** en plus de `USING`
-- **Migration destructive = rollback fourni.** Toute migration contenant `DROP`, `ALTER ... TYPE`, `SET NOT NULL` ou `RENAME` est accompagnée d'un `supabase/migrations/rollback/<timestamp>.sql`, et découpée en expand/contract sur deux déploiements.
+- **Toute migration porte son rollback, en commentaire dans le fichier** : un bloc `-- ROLLBACK:` qui la défait, instructions dans l'ordre inverse (`deployment-patterns.md § Rollback SQL`). Un fichier à part ne serait pas lu par la CLI ni relu avec la migration. **Vérifiable :** `grep -Lis -- "-- rollback" supabase/migrations/*.sql` ne rend rien.
+- **Migration destructive pour les données = expand/contract.** `DROP TABLE`, `DROP COLUMN`, `ALTER ... TYPE`, `SET NOT NULL` ou `RENAME` se découpent sur deux déploiements. Remplacer un index, une policy ou une fonction n'en relève pas : une seule migration, `CREATE` du nouveau puis `DROP ... IF EXISTS` de l'ancien.
 - **Vérifiable :** une migration seule dans un diff est un défaut — elle est accompagnée soit d'une entrée dans `supabase/seed.sql`, soit d'un test qui lit ou écrit la nouvelle table.
 
 ## Types & Enums
@@ -164,6 +168,16 @@ Toute fonction `SECURITY DEFINER` :
 - est suivie d'un `REVOKE EXECUTE ... FROM public` puis d'un `GRANT` au rôle voulu
 
 **Vérifiable :** dans un diff, tout `SECURITY DEFINER` sans les trois éléments ci-dessus est un défaut HAUTE.
+
+**Exception : fonction appelée avant toute session, dont le paramètre EST le secret** (`verify_api_key`
+du starter `oto-private-connector`, rôle `anon`) : personne n'est encore connu, `auth.uid()` est nul,
+et la possession du secret tient lieu de contrôle d'accès. Elle n'est admise que si, dans le diff :
+- le commentaire au-dessus de la fonction nomme le paramètre secret et son entropie (≥ 128 bits d'aléa) ;
+- la fonction ne compare que son **hachage** (`sha256(...)` dans le `WHERE`), jamais le paramètre en clair, et borne sa longueur ;
+- elle ne prend **aucun autre paramètre** désignant une ressource, et ne rend que la ligne qui porte ce hachage ;
+- `search_path = ''`, `REVOKE ... FROM public` et `GRANT` explicite (qui cite `anon`) restent dus.
+
+Une fonction `GRANT ... TO anon` qui manque l'un de ces points relève de la règle générale : défaut HAUTE.
 
 ## Soft Deletes
 

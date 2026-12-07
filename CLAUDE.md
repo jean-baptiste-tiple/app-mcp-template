@@ -252,7 +252,7 @@ Plusieurs conversations travaillent souvent en même temps dans ce dossier. Les 
 se **mutualisent** : un seul run, au bon moment, pour tout le monde.
 
 **Ce que l'outillage garantit** (`scripts/long-run.mjs`, hook `.claude/hooks/coordinate-sessions.mjs`, branché comme le gate sur les outils Bash et PowerShell, ce que `check:framework` vérifie) :
-- `verify`, `build`, `test:e2e`, `ui:shots`, `mcp:smoke` tournent **un à la fois** :
+- `verify`, `build`, `test:e2e`, `ui:shots` et, si le canal MCP est installé, `mcp:smoke` tournent **un à la fois** :
   une commande lancée pendant une autre attend sa fin au lieu de tourner en parallèle.
 - `verify` et `build` **gèlent** le checkout : avant de partir, ils attendent que les autres
   sessions aient cessé d'écrire depuis 30 s (5 min au plus) ; pendant le run, le hook refuse les
@@ -338,7 +338,7 @@ déduisent d'aucun chemin de fichier.
 2. **Server Actions pour les mutations.** Pas de Route Handler sauf webhook ou cron. Chaque action : auth → Zod → exécution → revalidation → `{data}` ou `{error}`.
 3. **Un schema Zod = une source de vérité**, partagé entre le formulaire et l'action.
 4. **RLS activée sur toute table**, sans exception non documentée par un ADR. Auth revérifiée dans chaque Server Action — le proxy Next (ex-middleware, fourni par le starter `supabase-auth`) ne suffit pas.
-5. **Parité web ↔ MCP par services partagés.** Toute capacité métier = une fonction dans `src/lib/services/`, appelée par le canal web (Server Action pour une mutation, Server Component pour une lecture) ET par le tool MCP, adaptateurs fins. Jamais de logique métier dans un tool ni dans une action.
+5. **Parité web ↔ MCP par services partagés.** Toute capacité métier = une fonction dans `src/lib/services/`, appelée par le canal web (Server Action pour une mutation, Server Component pour une lecture) ET par le tool MCP si le canal MCP est installé, ou la route `/api/v1` du connecteur Oto, adaptateurs fins. Jamais de logique métier dans un tool ni dans une action.
 
 Route groups : un groupe (`(dashboard)`) avec un `layout.tsx` doit avoir au moins un `page.tsx`,
 et **deux `page.tsx` ne doivent jamais résoudre le même chemin** une fois les segments `(...)`

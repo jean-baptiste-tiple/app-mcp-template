@@ -10,6 +10,11 @@
 **Fichiers :** Liste des fichiers créés/modifiés
 -->
 
+## [2026-12-07] — Canal MCP retirable, connecteur Oto seul, CLI Supabase v3, règles de migration
+**Quoi :** le canal MCP devient une capacité retirable (ligne `mcp` du tableau « Capacités non installées », condition « dossier `src/mcp/` présent ») : `check:framework` n'avertit plus sur les globs d'une capacité absente (`verifierGlobsVivants`, testé). Nouveau tag `oto-connector` (routé sur `src/app/api/v1/**`, `src/lib/api/**`, `src/lib/services/**`) qui charge `mcp-patterns.md` : les règles de parité restent lues quand seul le connecteur Oto est là. Starter connecteur Oto : configuration « connecteur seul, MCP retiré » documentée ; index `api_keys (user_id, created_at DESC)`. Workflow des migrations : CLI épinglée `3.x`, `supabase db push --remote --yes`. Commande de contrôle `selfhost` limitée à un ADR Accepté. `database-patterns.md` : `IF NOT EXISTS` admis sur index et extension seulement, rollback en commentaire `-- ROLLBACK:` dans chaque migration, exception `SECURITY DEFINER` pour une fonction dont le paramètre est le secret (`verify_api_key`). Textes qui supposaient le MCP toujours présent reformulés (`CLAUDE.md`, hook de coordination, agent implementer, skill plan).
+**Pourquoi :** retours de 99deco (ADR-006 : assistant par Oto Now seul) ; CLI Supabase v3 qui a cassé la CI le 07/12/2026 ; décisions JB du 07/12/2026.
+**Fichiers :** `scripts/check-framework{,-invariants}.mjs`, `tests/unit/check-framework-invariants.test.ts`, `.method/conventions/{_index,database-patterns,deployment-patterns,deployment-scaleway}.md`, `.method/starters/{oto-private-connector,oto-platform,supabase-auth}/`, `CLAUDE.md`, `.claude/{hooks/coordinate-sessions.mjs,agents/implementer.md,skills/plan/SKILL.md}`.
+
 ## [2026-12-02] — Sécurité : cross-spawn 7.1.2
 **Quoi :** `cross-spawn` 7.0.6 → 7.1.2 dans le lockfile (dépendance d'ESLint et du client MCP, développement seulement).
 **Pourquoi :** injection de commandes sous Windows (GHSA-ghv9-86vm-4v8m, critique).

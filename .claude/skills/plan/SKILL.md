@@ -157,7 +157,11 @@ l'absence d'IA serveur (mcp-patterns §4 bis, §6, §7). La story « Setup techn
 domaine démo et active l'auth avec `supabase-auth`.
 
 **Aucun serveur MCP** → le poser via `AskUserQuestion` (c'est un écart au défaut), écrire `N/A`
-dans la section « Canal MCP » et prévoir le retrait du canal dans la story de setup.
+dans la section « Canal MCP » et prévoir le retrait du canal dans la story de setup. Les globs du
+tag `mcp` restent dans `_index.md` : sans `src/mcp/`, le tag n'est plus installé ni vérifié
+(`_index.md § Capacités non installées`), et la parité des services passe par les canaux restants
+(web, route `/api/v1` du connecteur Oto, dont le tag `oto-connector` charge les mêmes règles de
+parité). Connecteur seul : `.method/starters/oto-private-connector/README.md`.
 
 ### Hébergement Supabase — Cloud ou souverain
 
@@ -167,7 +171,8 @@ Si le projet a une base de données, demander où elle vit, via `AskUserQuestion
 - **Self-hosted souverain** (Scaleway ou autre hébergeur, données en France, hors Supabase Cloud)
   → lire `.method/conventions/deployment-scaleway.md` ; choisir l'option A (Supabase sur
   Instance, app sur Vercel) ou B (tout chez l'hébergeur) ; figer le choix par ADR dans
-  `docs/decisions/` (cet ADR active le tag `selfhost`) ; ajouter à la story de setup les 4
+  `docs/decisions/`, titre qui nomme le self-hosted (« Hébergement Supabase self-hosted… ») : au
+  statut Accepté, cet ADR active le tag `selfhost` (`_index.md § Capacités non installées`) ; ajouter à la story de setup les 4
   réglages OAuth bloquants et la checklist de validation de ce fichier.
 
 ## Gate de sortie
