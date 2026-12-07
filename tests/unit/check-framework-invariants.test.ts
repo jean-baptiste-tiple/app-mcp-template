@@ -251,6 +251,13 @@ describe("verifierInvariants — caractères de contrôle dans la méthode", () 
     expect(errors[0]).toContain(".method/conventions/database-patterns.md:1")
   })
 
+  it("should fail on a control byte in a story under docs/", () => {
+    // `C:\apps` écrit dans une story par un script Python en ligne (99deco, 2026-12-07).
+    const errors = controles({ "docs/stories/E06-S02.md": "Recette : `C:\u0007pps\\99deco`\n" })
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain("docs/stories/E06-S02.md:1")
+  })
+
   it("should ignore the worktrees of other branches under .claude/worktrees", () => {
     // Un worktree d'une autre session porte l'arbre d'une autre branche : son défaut n'est pas
     // celui de ce dépôt, et le refuser bloquait le verify du checkout (treso-luciole, 2026-11-25).

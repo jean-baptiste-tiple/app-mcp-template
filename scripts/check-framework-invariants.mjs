@@ -97,10 +97,11 @@ export function verifierInvariants({ ROOT, read, walk, err, warn }) {
 /**
  * Un chemin Windows écrit par un outil qui interprète les échappements (`C:\apps` devient `C:`,
  * BEL, `pps`) laisse des octets invisibles à la relecture dans la méthode (treso-luciole,
- * 2026-11-24). Tabulation, CR et LF exceptés.
+ * 2026-11-24). `docs/` aussi : une story de 99deco l'a pris le 2026-12-07 (`\a` d'un script
+ * Python en ligne). Tabulation, CR et LF exceptés.
  */
 function caracteresDeControle({ ROOT, read, walk, err }) {
-  const racines = ['.method', '.claude'].map((d) => join(ROOT, d)).filter((d) => existsSync(d))
+  const racines = ['.method', '.claude', 'docs'].map((d) => join(ROOT, d)).filter((d) => existsSync(d))
   // `.claude/worktrees/` porte l'arbre d'autres branches (autres sessions) : pas ce dépôt.
   const fichiers = [...racines.flatMap((d) => walk(d)), join(ROOT, 'CLAUDE.md')].filter(
     (f) => !f.replaceAll('\\', '/').includes('/.claude/worktrees/')
