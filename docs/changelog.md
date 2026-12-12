@@ -10,6 +10,11 @@
 **Fichiers :** Liste des fichiers créés/modifiés
 -->
 
+## [2026-12-12] — Audit de la méthode par `/doctor prompt-audit`
+**Quoi :** nouvelle section `CLAUDE.md § Auditer la méthode elle-même` : `/doctor prompt-audit` (CLAUDE.md, skills, agents, `.method/`), `/claude-api prompt-audit` (descriptions des tools MCP), `/claude-api harness-audit` (dérivé avec LLM serveur) ; quand les lancer, suggestions tranchées par `AskUserQuestion`. `wrap-up` § Phase 2 bis propose l'audit quand la session a ajouté des règles. Renvoi dans le README.
+**Pourquoi :** « Unhobbling agent harnesses » (claude.dev, 2026-12-08, § Applying this guidance) : une structure de harnais posée pour un modèle plus faible devient du coût sans gain.
+**Fichiers :** `CLAUDE.md`, `.claude/skills/wrap-up/SKILL.md`, `README.md`, `docs/changelog.md`.
+
 ## [2026-12-07] — Garde : caractères de contrôle aussi dans `docs/`
 **Quoi :** `check:framework` refuse un caractère de contrôle invisible dans `docs/` comme dans `.method/`, `.claude/` et `CLAUDE.md` (test ajouté).
 **Pourquoi :** un chemin `C:\apps…` écrit dans une story de 99deco par un script Python en ligne est devenu `C:` + BEL ; la règle « antislash par Edit ou Write » existait, rien ne le détectait dans `docs/`.

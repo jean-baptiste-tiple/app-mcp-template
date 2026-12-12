@@ -178,6 +178,28 @@ que personne n'a relu depuis. Mêmes sources citables, même barème de gravité
 `plan` ne s'auto-déclenche jamais (`disable-model-invocation`) : un cadrage réécrit PRD,
 architecture et stories. Face à un besoin produit large, le **proposer** et attendre l'accord.
 
+## Auditer la méthode elle-même
+
+La méthode est un harnais : instructions, skills, sous-agents, hooks. Une structure posée pour
+compenser une faiblesse du modèle devient du coût sans gain quand le modèle progresse (rituel de
+vérification redondant, délégation forcée, process figé, budget sous-dimensionné). Anthropic
+fournit trois audits qui la repèrent (« Unhobbling agent harnesses », claude.dev, 2026-12-08,
+§ Applying this guidance), à lancer dans une session Claude Code à jour (`claude update`) :
+
+| Commande | Cible dans ce dépôt | Qui la lance |
+|---|---|---|
+| `/doctor prompt-audit` | `CLAUDE.md`, `.claude/skills/`, `.claude/agents/`, `.method/` | l'utilisateur (commande intégrée) |
+| `/claude-api prompt-audit` | descriptions des tools et widgets MCP (`src/mcp/`, `widgets/`), lues par le modèle de l'host | l'agent (skill `claude-api`) ou l'utilisateur |
+| `/claude-api harness-audit` | code de harnais d'un dérivé qui appelle un LLM côté serveur (ADR) ; sans objet sinon | idem |
+
+- **Quand** : à chaque changement de modèle par défaut ou de version majeure de Claude Code, et
+  quand `wrap-up` a ajouté des règles à la méthode (`wrap-up` § Phase 2 bis le propose).
+- **Les suggestions sont des propositions.** Chacune se tranche par `AskUserQuestion`
+  (§ Avant de coder), conséquence et coût par option ; une suppression retenue s'écrit et
+  s'annonce comme toute écriture documentaire (§ Modifications documentaires).
+- **Mesure.** La source recommande de comparer score et coût sur des evals avant et après. Ce
+  dépôt n'en a pas pour ses prompts : un audit appliqué sans mesure le dit dans le récap.
+
 ## Qui exécute : Fable pilote, Opus écrit
 
 Le **modèle de la session** décide du rôle, pas la taille de la demande.

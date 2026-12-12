@@ -51,6 +51,10 @@ problème. Chercher systématiquement :
 - une règle désormais **appliquée par ESLint ou TypeScript** — sa version en prose est du poids mort
 - deux fichiers qui portent la **même règle** — en garder un, renvoyer depuis l'autre
 - un exemple de code qui ne compile plus avec la version actuelle du framework
+- une structure que le modèle actuel n'a plus besoin qu'on lui impose : si la session a ajouté
+  des règles à la méthode, proposer à l'utilisateur `/doctor prompt-audit`, et
+  `/claude-api prompt-audit` si des descriptions de tools MCP ont changé
+  (`CLAUDE.md § Auditer la méthode elle-même`)
 
 Ces suppressions se font au même titre que les ajouts, et s'annoncent pareil. Une session qui retire 40 lignes
 périmées vaut mieux qu'une session qui en ajoute 10.

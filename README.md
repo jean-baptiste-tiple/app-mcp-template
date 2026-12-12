@@ -215,6 +215,10 @@ reste invocable explicitement en `/<nom>` quand tu veux forcer le passage.
 `plan` est le seul à ne jamais s'auto-déclencher : un cadrage réécrit PRD, architecture et
 stories. Claude le **propose** face à un besoin produit large, il ne le lance pas.
 
+La méthode elle-même s'audite avec les commandes d'Anthropic : `/doctor prompt-audit` (CLAUDE.md,
+skills, agents) et `/claude-api prompt-audit` (descriptions des tools MCP), à chaque changement
+de modèle. Quand, sur quoi, et comment trancher : `CLAUDE.md § Auditer la méthode elle-même`.
+
 ### Les sous-agents (`.claude/agents/`)
 
 Quand le travail est délégué, il l'est toujours à un agent nommé, dont le fichier fixe le modèle
