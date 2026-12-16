@@ -9,8 +9,12 @@
  *
  * Le thème suit l'émulation `colorScheme` : le ThemeProvider de `src/app/layout.tsx` est en
  * `defaultTheme="system"`, donc next-themes pose la classe `dark` d'après prefers-color-scheme.
+ *
+ * Navigateur : celui de Playwright s'il est installé, sinon le Chromium du conteneur cloud
+ * (/opt/pw-browsers/chromium), dont la révision ne suit pas celle de @playwright/test.
  */
 import { spawn, spawnSync } from "node:child_process"
+import { existsSync } from "node:fs"
 import { mkdir, rm } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -21,6 +25,7 @@ const OUT_DIR = path.join(ROOT, ".ui-shots")
 const BASE_URL = process.env.UI_SHOTS_BASE_URL ?? "http://localhost:3000"
 const WIDTHS = [375, 768, 1280]
 const SCHEMES = ["light", "dark"]
+const CHROMIUM_CONTENEUR = "/opt/pw-browsers/chromium"
 // La première compilation turbopack d'une route à froid dépasse souvent 30 s.
 const SERVER_TIMEOUT_MS = 90_000
 
@@ -66,6 +71,16 @@ async function waitForServer(child) {
   throw new Error(`${BASE_URL} ne répond pas après ${SERVER_TIMEOUT_MS / 1000} s`)
 }
 
+async function launchBrowser() {
+  try {
+    return await chromium.launch()
+  } catch (error) {
+    // Révision attendue absente (conteneur cloud) : le Chromium installé fait l'affaire.
+    if (!existsSync(CHROMIUM_CONTENEUR)) throw error
+    return chromium.launch({ executablePath: CHROMIUM_CONTENEUR })
+  }
+}
+
 function slugOf(route) {
   const slug = route.replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "")
   return slug || "home"
@@ -109,7 +124,7 @@ async function main() {
   let browser
   try {
     if (server) await waitForServer(server)
-    browser = await chromium.launch()
+    browser = await launchBrowser()
     const files = await shoot(browser, routes)
     process.stdout.write(files.join("\n") + "\n")
   } finally {

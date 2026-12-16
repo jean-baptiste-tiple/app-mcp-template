@@ -309,6 +309,9 @@ Une UI se juge en la regardant, pas en lisant ses classes.
   l'arrête. Sous Git Bash, `MSYS_NO_PATHCONV=1` devant la commande : sans lui, `/` est
   réécrit en chemin Windows. Le badge de dev de Next reste visible sur les captures ; c'est
   voulu, il montre aussi l'overlay d'erreur quand l'écran casse.
+- **Écrans derrière la connexion** (starter `supabase-auth`) : `pnpm ui:shots:recette <routes>
+  [--onglets "A,B"]`, mêmes captures avec une session ouverte sur le compte de recette
+  `UI_SHOTS_EMAIL` (variables : README du starter) ; `ui:shots` seul n'y capture que `/login`.
 - **La review lit les captures** et cite leurs chemins dans son rapport
   (`code-review.md § Preuve visuelle`). Capture absente sur un diff UI = review incomplète.
 - **Ce que la capture doit montrer** : aucun débordement à 375, sidebar à partir de 768,

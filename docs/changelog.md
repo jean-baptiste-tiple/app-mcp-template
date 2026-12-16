@@ -10,6 +10,11 @@
 **Fichiers :** Liste des fichiers créés/modifiés
 -->
 
+## [2026-12-16] — Captures d'écrans connectés, `ui:shots` dans le conteneur cloud ; test long-run stable
+**Quoi :** le starter `supabase-auth` installe `scripts/ui-shots-recette.mjs` et le script `ui:shots:recette` (par `long-run.mjs ui:shots`, `.env.local` chargé par `node --env-file-if-exists`) : mêmes captures que `ui:shots`, avec une session ouverte sur le compte de recette `UI_SHOTS_EMAIL` (obligatoire, sans défaut). Le lien est généré par l'API admin avec la clé service (aucun email), vérifié par `verifyOtp` d'un client `@supabase/ssr` à pot de cookies en mémoire, et les cookies sont posés sur le navigateur : aucune route de l'application n'est requise. `UI_SHOTS_NEXT` (défaut `/`) vérifie la session, `--onglets` capture chaque onglet, la capture attend squelettes et images. Projets dérivés déjà équipés : copier le fichier du starter et ajouter la ligne de `package.json` (README du starter). `scripts/ui-shots.mjs` prend le Chromium du conteneur cloud (`/opt/pw-browsers/chromium`) quand la révision attendue par `@playwright/test` manque ; ailleurs, rien ne change. Le test « receiptCovers » de `tests/unit/long-run.test.ts` remesure l'empreinte (5 fois au plus) quand l'arbre bouge entre l'empreinte et la vérification.
+**Pourquoi :** reports de 99deco (décisions JB du 2026-12-16 : session ouverte par le script, script dans le starter) : derrière le proxy, `ui:shots` ne capturait que la page de connexion ; `ui:shots` échouait en « Executable doesn't exist » dans le conteneur cloud ; `hooks.test.ts` crée et retire des fichiers sous `src/` dans un autre worker, ce qui faisait échouer le test au hasard.
+**Fichiers :** `.method/starters/supabase-auth/{ui-shots-recette.mjs,README.md}`, `scripts/ui-shots.mjs`, `tests/unit/long-run.test.ts`, `.method/conventions/ui-patterns.md`, `CLAUDE.md`, `docs/changelog.md`
+
 ## [2026-12-07] — Garde : caractères de contrôle aussi dans `docs/`
 **Quoi :** `check:framework` refuse un caractère de contrôle invisible dans `docs/` comme dans `.method/`, `.claude/` et `CLAUDE.md` (test ajouté).
 **Pourquoi :** un chemin `C:\apps…` écrit dans une story de 99deco par un script Python en ligne est devenu `C:` + BEL ; la règle « antislash par Edit ou Write » existait, rien ne le détectait dans `docs/`.

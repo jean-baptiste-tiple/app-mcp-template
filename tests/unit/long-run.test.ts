@@ -170,9 +170,20 @@ describe("long-run mutualisation", () => {
     process.env.VERIFY_RECEIPT_PATH = recu
     const { worktreeHash } = await import("../../scripts/verify-receipt.mjs")
     const { receiptCovers } = await import("../../scripts/long-run.mjs")
-    const base = { hash: worktreeHash(), at: new Date().toISOString() }
-    writeFileSync(recu, JSON.stringify({ ...base, checks: ["check:framework", "type-check", "lint", "test"] }))
-    expect(await receiptCovers()).toBe(true)
+    // hooks.test.ts crée puis retire des fichiers sous src/ dans un autre worker : si l'arbre bouge
+    // entre l'empreinte et la vérification, on mesure de nouveau (jamais plus de 5 fois). Un
+    // échec sur un arbre resté identique reste un échec.
+    let base = { hash: worktreeHash(), at: new Date().toISOString() }
+    let couvert = false
+    for (let essai = 0; essai < 5 && !couvert; essai++) {
+      writeFileSync(recu, JSON.stringify({ ...base, checks: ["check:framework", "type-check", "lint", "test"] }))
+      couvert = await receiptCovers()
+      if (couvert) break
+      const apres = worktreeHash()
+      if (apres === base.hash) break
+      base = { hash: apres, at: new Date().toISOString() }
+    }
+    expect(couvert).toBe(true)
     writeFileSync(recu, JSON.stringify({ ...base, checks: ["check:framework"], scope: "docs" }))
     expect(await receiptCovers()).toBe(false)
   })

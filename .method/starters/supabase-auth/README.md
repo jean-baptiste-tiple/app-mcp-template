@@ -31,13 +31,15 @@ pnpm add @supabase/supabase-js @supabase/ssr
 | `auth-routing-test.ts` | `tests/unit/auth-routing.test.ts` | Garde de retour après connexion, routes publiques du proxy, POST du consentement |
 | `supabase-config.toml` | `supabase/config.toml` | Config Supabase locale |
 | `seed.sql` | `supabase/seed.sql` | Données de seed (template) |
+| `ui-shots-recette.mjs` | `scripts/ui-shots-recette.mjs` | Captures d'écrans connectés (`pnpm ui:shots:recette`) : session ouverte sur un compte de recette par un lien généré avec la clé service (aucun email), vérifié par `verifyOtp` de `@supabase/ssr`, cookies posés sur le navigateur ; sans lui, `ui:shots` ne capture que `/login` |
 
 ### Scripts package.json mis à jour
 ```json
 "db:types": "npx supabase gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" > src/types/database.ts",
 "db:migrate": "npx supabase migration new",
 "db:push": "npx supabase db push --remote",
-"db:reset": "npx supabase db reset"
+"db:reset": "npx supabase db reset",
+"ui:shots:recette": "node scripts/long-run.mjs ui:shots -- \"node --env-file-if-exists=.env.local scripts/ui-shots-recette.mjs\""
 ```
 
 ### Variables d'environnement (.env.local)
@@ -46,6 +48,13 @@ NEXT_PUBLIC_SUPABASE_URL=https://[project-ref].supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=[anon-key]
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
+
+Pour `pnpm ui:shots:recette` (lues dans `.env.local` par `node --env-file-if-exists`, ou dans
+l'environnement) : `SUPABASE_SERVICE_ROLE_KEY` (secret, jamais préfixé `NEXT_PUBLIC_`),
+`UI_SHOTS_EMAIL` (obligatoire, sans défaut : email d'un compte de recette existant, avec le rôle
+dont les écrans sont à capturer), `UI_SHOTS_NEXT` (page qui vérifie la session, défaut `/` : un
+renvoi vers `/login` fait échouer le script) et `UI_SHOTS_BASE_URL` (défaut `http://localhost:3000`).
+Usage : `pnpm ui:shots:recette <route…> [--onglets "Onglet A,Onglet B"]`.
 
 ### Canal MCP (OAuth 2.1)
 Au tableau de bord Supabase (Authentication → OAuth Server) : activer le serveur OAuth et
