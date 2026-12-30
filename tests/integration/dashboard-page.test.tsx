@@ -14,7 +14,7 @@ describe("DashboardPage", () => {
   it("should render the page heading and the empty state", () => {
     render(<DashboardPage />)
 
-    expect(screen.getByRole("heading", { level: 1, name: "Dashboard" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 1, name: "Tableau de bord" })).toBeInTheDocument()
     // Sous le h1 de la page : un h3 sauterait un niveau (règle heading-order).
     expect(screen.getByRole("heading", { level: 2, name: "Prêt à démarrer" })).toBeInTheDocument()
   })
@@ -25,8 +25,8 @@ describe("DashboardLayout", () => {
     render(<DashboardLayout>contenu</DashboardLayout>)
 
     const nav = screen.getByRole("navigation", { name: "Navigation principale" })
-    expect(nav).toContainElement(screen.getByRole("link", { name: "Dashboard" }))
-    expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page")
+    expect(nav).toContainElement(screen.getByRole("link", { name: "Tableau de bord" }))
+    expect(screen.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute("aria-current", "page")
   })
 
   it("should open the mobile menu sheet with the navigation links", async () => {
@@ -37,7 +37,7 @@ describe("DashboardLayout", () => {
 
     const sheet = await screen.findByRole("dialog", { name: "Mon App" })
     expect(within(sheet).getByRole("navigation", { name: "Navigation principale" })).toBeInTheDocument()
-    expect(within(sheet).getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/")
+    expect(within(sheet).getByRole("link", { name: "Tableau de bord" })).toHaveAttribute("href", "/")
   })
 
   it("should close the mobile menu when a link is clicked", async () => {
@@ -45,7 +45,7 @@ describe("DashboardLayout", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }))
     const sheet = await screen.findByRole("dialog", { name: "Mon App" })
 
-    fireEvent.click(within(sheet).getByRole("link", { name: "Dashboard" }))
+    fireEvent.click(within(sheet).getByRole("link", { name: "Tableau de bord" }))
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
   })

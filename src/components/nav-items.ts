@@ -10,7 +10,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: SquaresFour },
+  { href: "/", label: "Tableau de bord", icon: SquaresFour },
   // Onboarding du canal MCP (mcp-patterns §9) : URL du serveur + guide par host.
   { href: "/connect", label: "Connecter l'assistant", icon: PlugsConnected },
 ]

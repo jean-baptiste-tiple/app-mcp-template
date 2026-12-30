@@ -7,7 +7,7 @@ test("home serves the dashboard without redirect", async ({ page }) => {
   // Timeout large : la 1re requête compile la route à froid en dev (turbopack).
   await page.goto("/", { timeout: 30_000 })
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible({
+  await expect(page.getByRole("heading", { level: 1, name: "Tableau de bord" })).toBeVisible({
     timeout: 30_000,
   })
 })

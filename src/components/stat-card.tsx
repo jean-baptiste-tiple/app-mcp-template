@@ -5,6 +5,7 @@ interface StatCardProps extends React.HTMLAttributes<HTMLDivElement> {
   value: React.ReactNode
   description?: string
   icon?: React.ReactNode
+  /** `value` en %, signé. `positive` : bonne nouvelle, donc verte, même pour une baisse. */
   trend?: { value: number; positive: boolean }
 }
 
@@ -32,8 +33,7 @@ export function StatCard({
               trend.positive ? "text-success" : "text-destructive"
             )}
           >
-            {trend.positive ? "+" : ""}
-            {trend.value}%
+            {`${trend.value > 0 ? "+" : ""}${trend.value}\u00a0%`}
           </span>
         )}
       </div>

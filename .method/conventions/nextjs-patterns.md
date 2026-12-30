@@ -96,7 +96,7 @@ import { Suspense } from "react"
 export default function DashboardPage() {
   return (
     <div>
-      <h1>Dashboard</h1>
+      <h1>Tableau de bord</h1>
       <Suspense fallback={<StatsSkeleton />}>
         <DashboardStats />
       </Suspense>

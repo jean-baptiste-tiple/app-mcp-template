@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react"
+import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEventHandler } from "react"
 import { CaretDown, Check } from "@phosphor-icons/react"
 
 import { Tag } from "@/components/tag"
@@ -70,13 +70,13 @@ function SingleCombobox({
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}
-          onKeyDown={openOnArrowDown(setOpen)}
           className={cn(
             FIELD,
             "justify-between px-3 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive",
             className
           )}
           {...button}
+          onKeyDown={openOnArrowDown(setOpen, button.onKeyDown)}
         >
           <span
             className={cn("truncate", !selected && "text-muted-foreground")}
@@ -164,9 +164,9 @@ function MultipleCombobox({
               role="combobox"
               aria-expanded={open}
               aria-controls={listId}
-              onKeyDown={openOnArrowDown(handleOpenChange)}
               className="relative flex h-8 flex-1 items-center justify-between gap-2 pl-2 pr-3 text-left after:absolute after:inset-x-0 after:-inset-y-1.5 focus-visible:outline-none disabled:cursor-not-allowed md:h-6 md:after:hidden"
               {...button}
+              onKeyDown={openOnArrowDown(handleOpenChange, button.onKeyDown)}
             >
               {selected.length > 0 && (
                 <span className="sr-only">{selected.map((option) => option.label).join(", ")}</span>
@@ -262,8 +262,12 @@ function Options({ options, selected, multiple, onSelect }: OptionListProps) {
   )
 }
 
-function openOnArrowDown(open: (next: boolean) => void) {
-  return (event: KeyboardEvent) => {
+function openOnArrowDown(
+  open: (next: boolean) => void,
+  onKeyDown?: KeyboardEventHandler<HTMLButtonElement>
+): KeyboardEventHandler<HTMLButtonElement> {
+  return (event) => {
+    onKeyDown?.(event)
     if (event.key !== "ArrowDown") return
     event.preventDefault()
     open(true)

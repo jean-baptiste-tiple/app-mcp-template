@@ -62,6 +62,20 @@ import { COUNTRIES, THEMES } from "./sample-options"
 import { Section } from "./section"
 
 const FILES = Array.from({ length: 15 }, (_, i) => `rapport-${String(i + 1).padStart(2, "0")}.csv`)
+const COLUMNS = [
+  "Nom",
+  "Référence",
+  "Responsable",
+  "Priorité",
+  "Statut",
+  "Thème",
+  "Pays",
+  "Ville",
+  "Date de début",
+  "Date de fin",
+  "Montant",
+  "Dernière modification",
+]
 const EVENTS = Array.from({ length: 40 }, (_, i) => ({
   id: i,
   label: ["Fiche modifiée", "Fichier ajouté", "Accès accordé"][i % 3],
@@ -185,14 +199,14 @@ function PopoverExamples() {
         <PopoverTrigger asChild>
           <Trigger size="long" surface="Popover" />
         </PopoverTrigger>
-        <PopoverContent align="end" aria-label="Pays" className="p-2">
-          {COUNTRIES.slice(0, 20).map(({ value, label }) => (
+        <PopoverContent align="end" aria-label="Colonnes" className="w-56 p-2">
+          {COLUMNS.map((column) => (
             <Label
-              key={value}
+              key={column}
               className="flex min-h-11 items-center gap-2 px-2 font-normal md:min-h-8"
             >
-              <Checkbox />
-              {label}
+              <Checkbox defaultChecked />
+              {column}
             </Label>
           ))}
         </PopoverContent>
@@ -252,6 +266,7 @@ function MenuExamples() {
           {COUNTRIES.slice(0, 19).map(({ value, label }) => (
             <DropdownMenuItem key={value}>{label}</DropdownMenuItem>
           ))}
+          <DropdownMenuSeparator />
           <DropdownMenuItem className="text-destructive focus:text-destructive">
             Supprimer
           </DropdownMenuItem>

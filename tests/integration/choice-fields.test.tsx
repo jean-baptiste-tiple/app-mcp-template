@@ -61,6 +61,24 @@ function MultipleField({ initial, disabled }: { initial: string[]; disabled?: bo
 const field = () => screen.getByRole("combobox", { name: "Pays" })
 
 describe("Combobox", () => {
+  it("should open with the down arrow and still call the handler of the caller", () => {
+    const onKeyDown = vi.fn()
+    render(
+      <Combobox
+        aria-label="Pays"
+        options={OPTIONS}
+        placeholder="Choisir un pays"
+        value=""
+        onValueChange={vi.fn()}
+        onKeyDown={onKeyDown}
+      />
+    )
+    fireEvent.keyDown(field(), { key: "ArrowDown" })
+
+    expect(onKeyDown).toHaveBeenCalledOnce()
+    expect(screen.getByRole("listbox")).toBeInTheDocument()
+  })
+
   it("should search labels without accents, then close on the choice", () => {
     const onChange = vi.fn()
     render(<SingleField onChange={onChange} />)

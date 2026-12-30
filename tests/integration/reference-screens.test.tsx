@@ -64,6 +64,13 @@ describe("ListPage", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument()
   })
 
+  it("should show every owner when the URL names an unknown one", async () => {
+    await renderList("responsable=inconnu")
+
+    expect(screen.getByRole("combobox", { name: "Responsable" })).toHaveTextContent("Tous les responsables")
+    expect(screen.getAllByRole("row")).toHaveLength(16)
+  })
+
   it("should only offer to create a client when there is none at all", async () => {
     const clients = CLIENTS.splice(0)
     try {

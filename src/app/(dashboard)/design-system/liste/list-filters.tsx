@@ -18,6 +18,8 @@ const ALL_OWNERS = "tous"
 
 export function ListFilters({ owners }: { owners: readonly string[] }) {
   const { params, setParam } = useQueryParams()
+  // Un nom inconnu dans l'URL ne filtre rien : le champ le dit aussi.
+  const selected = owners.find((owner) => owner === params.get("responsable")) ?? ALL_OWNERS
   const overdueOnly = params.get("impaye") === "1"
 
   return (
@@ -38,7 +40,7 @@ export function ListFilters({ owners }: { owners: readonly string[] }) {
           />
         </div>
         <Select
-          value={params.get("responsable") ?? ALL_OWNERS}
+          value={selected}
           onValueChange={(value) => setParam("responsable", value === ALL_OWNERS ? null : value)}
         >
           <SelectTrigger aria-label="Responsable" className="w-auto min-w-0 flex-1 text-sm @md:flex-none">

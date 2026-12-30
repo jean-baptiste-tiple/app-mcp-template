@@ -53,7 +53,7 @@ export default async function ApiKeysPage() {
       heading="Clés d'API"
       description="Une clé laisse un outil, comme le connecteur Oto de votre organisation, agir dans l'application en votre nom, avec vos droits."
     >
-      <div className="max-w-3xl space-y-8">
+      <div className="max-w-3xl space-y-(--density-section)">
         <section aria-labelledby="api-keys-new" className="space-y-3">
           <h2 id="api-keys-new" className="text-base font-semibold">
             Nouvelle clé
