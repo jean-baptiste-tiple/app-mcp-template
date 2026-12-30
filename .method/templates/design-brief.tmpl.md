@@ -1,79 +1,76 @@
-# Brief de design — [fonctionnalité ou écran]
+# Brief de design : [fonctionnalité ou écran]
 
-<!-- Produit par le sous-agent `designer` (skill `design`), AVANT la première ligne de code.
-     Mode story : collé dans la section « Design » de la story. Mode live : dans le plan, puis
-     transmis tel quel au lot qui implémente et au sous-agent `design-critic`.
-     Règles : `ui-patterns.md` (§ Intégrer une fonctionnalité, § Principes UX), direction et
-     patterns de `docs/design/system.md`, composants de `component-registry.md`. -->
+<!-- Écrit par le sous-agent `designer` (skill `design`), en deux temps : sections 1 à 5 et 8 avec
+     les maquettes, puis 6 et 7 une fois la variante choisie par l'utilisateur. Sans maquette
+     (verdict `ajouter`) : 1 à 3, 6, 7 et 8, d'un coup.
+     Mode story : section « Design » de la story. Mode live : dans le plan.
+     Court : une ligne par point, une phrase de plus seulement si elle change une décision. -->
 
-## 1. Problème et utilisateur
+## 1. Problème
 
-- **Qui** : persona, contexte d'usage (bureau, terrain, mobile), fréquence.
-- **Tâche** : ce que l'utilisateur cherche à accomplir, en une phrase, avec son verbe à lui.
-- **Succès** : à quoi l'utilisateur voit que c'est fait.
-- **Signalement** : le cas exact rapporté (données, état, largeur, citation ou capture), dessiné
-  en premier ; « aucun » pour une fonctionnalité neuve.
-- **Objet de l'écran** : l'objet unique que l'utilisateur pense ; toute seconde liste ou entité
-  visible, avec sa justification (`ui-patterns.md § Principes UX`).
-- **Vocabulaire décidé** : les termes affichés qui font foi, et ceux qui ne se renomment pas
-  sans arbitrage.
+- **Qui et quand** : persona, contexte (bureau, terrain, mobile), fréquence.
+- **Tâche** : ce que l'utilisateur cherche à accomplir, avec son verbe à lui.
+- **Cas du signalement** : données, état et largeur exacts, ou « aucun ». Il se dessine en premier.
+- **Objet de l'écran** : le seul que l'utilisateur pense (`ui-patterns.md § Principes UX`).
+- **Mots décidés** : termes affichés qui ne se renomment pas.
 
 ## 2. Existant
 
-- **Captures avant** : chemins `.claude/design-shots/<sujet>/brief/<route>__375__light.png`,
-  `__1280__light.png` (ou, pour une route neuve, l'écran voisin le plus proche), copiés depuis
-  `.ui-shots/` (`ui-patterns.md § Preuve visuelle`).
-- **Ce que l'écran fait déjà** : tâche principale, action primaire, zones (dans l'ordre de lecture),
-  composants utilisés.
-- **Patterns déjà présents dans l'app** pour ce besoin (commande de recherche citée) : à réutiliser.
+- **Captures avant** et **mesures** (`.claude/design-shots/<sujet>/brief/`), ou l'écran voisin pour
+  une route neuve.
+- **Ce que l'écran fait déjà** : zones dans l'ordre de lecture, action principale, composants.
+- **Où le concept apparaît déjà** dans l'app (recherche citée) : composant, libellé, position.
 
-## 3. Zoom arrière
+## 3. Verdict
 
-- **L'écran dit-il encore en une phrase à quoi il sert, une fois la fonctionnalité ajoutée ?**
 - **Seuils franchis** (`ui-patterns.md § Intégrer une fonctionnalité`) : lesquels, ou « aucun ».
-- **Verdict** : `ajouter` / `réorganiser l'encart` / `repenser l'écran`, et pourquoi.
+- `ajouter` / `réorganiser la zone` / `repenser l'écran`, et pourquoi.
 
-## 4. Options
+## 4. Références
 
-Au moins deux, dont l'option la plus petite (passer par un composant existant, ne rien ajouter
-de visible). Pour chacune : ce que voit l'utilisateur, ce qui change à l'écran, coût, risque.
+- **Écran de référence** du même type (`docs/design/system.md § Patterns de page`), à défaut l'écran
+  de l'app le plus proche, nommé : ce qu'on en garde, ce qui ne convient pas ici.
+- **Produits aimés** (`docs/design/system.md § Direction`) ou écrans trouvés (lien) : une idée
+  précise prise à chacun, et ce qu'on évite des produits refusés.
 
-| Option | Ce que voit l'utilisateur | Ce qui est ajouté / déplacé / retiré | Coût | Risque |
-|--------|---------------------------|---------------------------------------|------|--------|
+## 5. Variantes
 
-**Recommandation** et raison. Si le verdict est `repenser l'écran`, ou si les options mènent à un
-travail matériellement différent : **arbitrage à poser** (le pilote pose la question).
+Deux ou trois, qui diffèrent par la **composition**. L'une est l'écran tel qu'on le dessinerait
+aujourd'hui, la fonctionnalité prévue dès le départ.
 
-## 5. Spécification retenue
+| Variante | Parti pris en une phrase | Ce qui disparaît ou se déplace | Coût | Limite |
+|----------|--------------------------|--------------------------------|------|--------|
+| A | | | | |
+| B | | | | |
 
-- **Hiérarchie** : zones dans l'ordre de lecture, action primaire unique, actions secondaires et
-  où elles vivent (en ligne, menu `…`, sheet).
-- **Ce qui est retiré ou déplacé** de l'existant.
-- **Composants** : ceux du registry réutilisés ; tout composant nouveau avec ce qui casse sans lui.
-- **Parcours couverts** : le cas du signalement d'abord, puis variantes, plafond, bloqué,
-  chargement, vide (premier usage), erreur, pending, recherche vide : ce que chacun affiche
-  (`ui-patterns.md § États`).
-- **Mobile (375)** : comportement de chaque zone ; action primaire visible sans scroll si
-  formulaire court.
-- **Texte exact** : titres, libellés de boutons, messages vide/erreur, dans le vocabulaire de
-  l'utilisateur. Toute phrase sur un comportement du moteur cite la règle lue (chemin du
-  service ou de la policy, `ui-patterns.md § Texte visible`).
+- **Maquettes** : routes `/maquettes-temp/<sujet>/a`, `/b`, `/c`, et captures de chacune.
+- **Recommandation** : celle qui sert le mieux la tâche, avec ce qu'on perd. La plus petite ne gagne
+  qu'à gain égal.
 
-## 6. Critères d'acceptation design
+## 6. Spécification de la variante retenue
 
-Vérifiables sur capture, repris par le `design-critic` :
+- **Choix de l'utilisateur**, mot pour mot, amendements compris.
+- **Ordre de lecture** : zones, action principale unique, où vivent les autres gestes.
+- **Retiré ou déplacé** de l'existant.
+- **Composants** réutilisés ; tout nouveau, avec ce qui casse sans lui.
+- **États** : ce que montrent vide, chargement, erreur, envoi en cours, sans résultat, plafond,
+  bloqué (`ui-patterns.md § États`), quand ils existent ici.
+- **À 375** : ce que devient chaque zone.
+- **Texte exact** : titres, boutons, messages. Une phrase sur un comportement cite la règle lue
+  (chemin du service ou de la policy).
 
-- [ ] À 1280 clair, l'œil tombe d'abord sur [élément] ; une seule action primaire visible.
-- [ ] À 375, [zone] [s'empile / passe en sheet] ; [action primaire] visible sans scroll.
+## 7. Critères d'acceptation
+
+Vérifiables sur une capture ou une mesure ; le `design-critic` juge là-dessus.
+
+- [ ] À 1280, l'œil tombe d'abord sur [élément] ; une seule action principale.
+- [ ] À 375, [zone] [s'empile / passe en tiroir] ; [action principale] visible sans défiler.
+- [ ] Mots hors tableaux : [n] au plus (référence : [n]). Aucun texte tronqué ni sur deux lignes parmi [dates, montants, états].
+- [ ] [Élément retiré] n'apparaît plus à [ancien emplacement].
 - [ ] L'état vide affiche [titre] et [action pour en sortir].
-- [ ] [Élément déplacé ou retiré] n'apparaît plus à [ancien emplacement].
 
-## 7. Demandes au moteur
+## 8. À trancher ou à fournir
 
-Ce que l'écran demande et que le moteur ne fournit pas aujourd'hui (donnée, champ, règle,
-droit), un par ligne, avec sa question de confidentialité : qui voit quoi, ce qui sort de
-l'organisation. Vide si aucune.
-
-## 8. Arbitrages
-
-Décisions qui reviennent à l'utilisateur, avec par option la conséquence et le coût. Vide si aucune.
+- **Moteur** : donnée, champ, règle ou droit absent aujourd'hui, avec sa question de
+  confidentialité (qui voit quoi, ce qui sort de l'organisation).
+- **Décisions de l'utilisateur** en plus du choix de la maquette, avec conséquence et coût.

@@ -203,7 +203,7 @@ reste invocable explicitement en `/<nom>` quand tu veux forcer le passage.
 | Skill | Déclenchement | Description |
 |-------|---------------|-------------|
 | `dev` | auto — avant toute modif de `src/`, `tests/`, `supabase/` | 2 modes (lecture / écriture), 3 échelles (Micro / Standard / Module). |
-| `design` | auto — changement visible dès l'échelle Standard, « repense », « intègre au mieux » | Sous-agent `designer` : brief avant le code (existant capturé, zoom arrière, options dont la plus petite). Sous-agent `design-critic` à contexte neuf : critique sur captures après, jusqu'à APPROVED (2 cycles). |
+| `design` | auto — changement visible dès l'échelle Standard, « repense », « intègre au mieux » | Sous-agent `designer` : 2 ou 3 maquettes avec les vrais composants, tu choisis sur captures avant le code. Sous-agent `design-critic` à contexte neuf : critique du rendu face à la maquette et à l'écran de référence, jusqu'à APPROVED (2 cycles). |
 | `revue` | auto — dès l'échelle Standard, « review », « relis » | Route les conventions par globs sur le diff et confronte le code aux règles lues. |
 | `verify` | auto — « vérifie », « ça compile ? », après un fix | `check:framework` + `type-check` + `lint` + `test`. |
 | `commit-push` | auto — « commit », « push », « envoie » | Les 4 checks + changelog + commit + push. **Seul chemin autorisé** (gate par hook). |

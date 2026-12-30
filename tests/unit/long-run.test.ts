@@ -4,6 +4,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { pourLeShell } from "../../scripts/long-run.mjs"
+
 // Ces tests lancent de vrais process Node concurrents ; sur une machine chargée, 5 s ne suffisent pas.
 vi.setConfig({ testTimeout: 20_000 })
 
@@ -151,6 +153,31 @@ describe("long-run", () => {
     const { code } = await longRun(["build"], "process.exit(3)")
     expect(code).toBe(3)
     expect(existsSync(join(dir, "lock.json"))).toBe(false)
+  })
+})
+
+describe("long-run arguments", () => {
+  // `pnpm ui:shots / --ouvre "Actions > Supprimer"` : pnpm ajoute ces arguments après la commande.
+  // Recollés sans guillemets, le shell coupait aux espaces et écrivait un fichier « Supprimer ».
+  it("hands the added arguments over untouched", () => {
+    const script = join(dir, "args.mjs")
+    const out = join(dir, "args.json")
+    writeFileSync(
+      script,
+      `import { writeFileSync } from "node:fs"\nwriteFileSync(${JSON.stringify(out)}, JSON.stringify(process.argv.slice(2)))\n`
+    )
+    const added = ["/fiche", "--ouvre", "Actions > Supprimer", "l'onglet & co"]
+    execFileSync("node", [LONG_RUN, "ui:shots", "--", `node "${script}"`, ...added], { env: env(), stdio: "ignore" })
+
+    expect(JSON.parse(readFileSync(out, "utf8"))).toEqual(added)
+  })
+
+  it("keeps a trailing backslash and inner quotes inside the argument on Windows", () => {
+    expect(["tests\\e2e\\", 'le "bon" bouton', "a\\b c"].map((a) => pourLeShell(a, "win32"))).toEqual([
+      '"tests\\e2e\\\\"',
+      '"le \\"bon\\" bouton"',
+      '"a\\b c"',
+    ])
   })
 })
 

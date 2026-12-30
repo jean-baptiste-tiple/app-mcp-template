@@ -101,8 +101,13 @@ live. Quatre items, tous observables (`CLAUDE.md § Avant de coder`) :
    ou layout partagé, Server Action appelée ailleurs, policy RLS, webhook ou cron, email
    transactionnel, export / sitemap / SEO. Un projet dérivé de ce template remplace cette liste
    par ses propres systèmes (`CLAUDE.md § Projet`).
-4. **Refacto** — proposé ou écarté. Proposé ⇒ `AskUserQuestion` avec coût et conséquence de ne
-   pas le faire. Le refacto reste non fait sans accord ; il n'est jamais tu.
+4. **Consolidation** — dérouler les seuils de `coding-standards.md § Consolider avant d'ajouter`,
+   `docs/consolidations.md` compris s'il existe. Seuil franchi ⇒ `AskUserQuestion` : ajouter tel
+   quel, consolider d'abord, repenser. Aucun ⇒ « aucun seuil », avec les recherches faites.
+
+**Une seule interruption** : quand le skill `design` prépare des maquettes, les deux questions
+partent dans le même `AskUserQuestion` (skill `design`, étape 2). Consolidation acceptée : elle
+s'implémente, se vérifie et se commite **avant** la fonctionnalité (`commit-push`), tests inchangés.
 
 Micro en est exempt (1-2 fichiers, aucune surface nouvelle). Un lot délégué l'est toujours à
 l'agent `implementer` (`subagent_type: "implementer"`, `CLAUDE.md § Les sous-agents de la
@@ -116,21 +121,21 @@ tests unit → composants + tests unit → page + tests d'intégration → E2E s
 **Tag `ui` actif** (composant, page, layout, widget) :
 
 - **Standard ou Module avec un changement visible** (écran nouveau, fonctionnalité ajoutée à un
-  écran existant, écran repensé) : skill `design` **avant la première ligne**. Le sous-agent
-  `designer` écrit le brief (story § Design, ou plan en mode live) ; le code suit le brief, et
-  tout écart se justifie dans le rapport. Une fois l'écran rendu, le sous-agent `design-critic`
-  juge les captures ; ses HAUTE et MOYENNE se corrigent avant `revue` (deux cycles au plus).
+  écran existant, écran repensé) : skill `design` **avant la première ligne**. Sauf verdict
+  `ajouter`, l'utilisateur choisit une maquette sur captures et le code part d'elle. Il suit le brief,
+  tout écart se justifie dans le rapport. Une fois l'écran rendu, le sous-agent
+  `design-critic` juge les captures ; ses HAUTE et MOYENNE se corrigent avant `revue`.
 - **Micro** : la **lecture de design** d'une ligne suffit (`ui-patterns.md § Lecture de design`).
-- Dans les deux cas, une fois l'écran rendu : `pnpm ui:shots <routes touchées>`, ouvrir les
-  captures 375 et 1280 en clair et en sombre, corriger ce qu'elles montrent **avant** la review.
+- Dans les deux cas, une fois l'écran rendu : `pnpm ui:shots <routes touchées>` (`--ouvre` pour
+  chaque tiroir ou dialogue), ouvrir les captures 375 et 1280 en clair et en sombre, lire les
+  mesures, corriger ce qu'elles montrent **avant** la review.
   Les captures sont ce que `revue` relit (`code-review.md § Preuve visuelle`).
 
 Placement des tests (`testing-strategy.md`) : `tests/unit/` · `tests/integration/` · `tests/e2e/`.
 
 **Edits chirurgicaux** : chaque ligne changée trace à la demande. Pas de cleanup adjacent, pas de
-reformatage opportuniste. Dead code repéré → le mentionner, pas le supprimer. Un refacto repéré
-n'est pas un refacto fait : il se nomme dans le rayon d'impact (§ 2 bis) et devient une question,
-pas un silence.
+reformatage opportuniste. Dead code repéré → le mentionner, pas le supprimer. Une consolidation
+découverte en codant s'arrête là et se pose en question (§ 2 bis), elle ne se glisse pas dans le diff.
 
 ### 4. Garde-fous conditionnels
 

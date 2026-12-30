@@ -1,4 +1,5 @@
 // Invariants d'UI lus dans le CSS et les composants Shadcn, lancés par check-framework-invariants.mjs.
+import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -27,7 +28,7 @@ function* reglesNues(css, depart = 0) {
  * `border-input`, `border-primary` et `border-destructive` du template (2026-12-30) : champs et
  * cases presque invisibles, sans erreur nulle part. Les tokens (`:root`, `.dark`) restent libres.
  */
-export function reglesDeBaseHorsLayer({ ROOT, read, err }) {
+function reglesDeBaseHorsLayer({ ROOT, read, err }) {
   const rel = 'src/app/globals.css'
   const chemin = join(ROOT, rel)
   if (!existsSync(chemin)) return
@@ -49,7 +50,7 @@ const SANS_HAUTEUR = new Set(['Tabs', 'Accordion', 'Collapsible', 'Tooltip', 'Na
  * sortait des deux côtés sans défiler, bouton d'envoi compris (2026-12-30). Le rendu paraît juste
  * tant que l'exemple est court, et un `shadcn add` remet le défaut en place.
  */
-export function surfacesSansHauteurMax({ ROOT, read, walk, err }) {
+function surfacesSansHauteurMax({ ROOT, read, walk, err }) {
   const dossier = join(ROOT, 'src/components/ui')
   if (!existsSync(dossier)) return
   for (const p of walk(dossier).filter((f) => f.endsWith('.tsx'))) {
@@ -71,4 +72,55 @@ export function surfacesSansHauteurMax({ ROOT, read, walk, err }) {
       )
     }
   }
+}
+
+/**
+ * Les maquettes du `designer` sont de vraies pages, sinon elles ne montreraient ni les composants ni
+ * le cadre de l'app. Suivies par git, elles partiraient en production avec leurs données inventées.
+ * Non suivies, elles attendent le choix de l'utilisateur : un avertissement, sinon elles bloqueraient
+ * les autres sessions et le commit de consolidation qui passe avant la fonctionnalité.
+ */
+function maquettesOubliees({ ROOT, walk, err, warn }) {
+  const app = join(ROOT, 'src/app')
+  if (!existsSync(app)) return
+  const dossiers = new Set(
+    walk(app)
+      .map((p) => /^.*\/maquettes-temp\/[^/]+/.exec(p.slice(ROOT.length + 1).replaceAll('\\', '/'))?.[0])
+      .filter(Boolean)
+  )
+  for (const d of dossiers) {
+    const suivi = spawnSync('git', ['ls-files', '--', `:(literal)${d}`], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim()
+    const consigne = "à supprimer une fois la variante choisie passée dans sa vraie route (skill design, étape 4)"
+    if (suivi) err(`${d} : maquettes jetables suivies par git, ${consigne}.`)
+    else warn(`${d} : maquettes jetables en attente de choix, ${consigne}. Ne pas les commiter.`)
+  }
+}
+
+/** Projet dérivé sans goût écrit : ses écrans se dessinent au jugé. Le template, lui, reste neutre. */
+function directionVide({ ROOT, read, warn }) {
+  const rel = 'docs/design/system.md'
+  if (existsSync(join(ROOT, '.method/sync-manifest.json')) || !existsSync(join(ROOT, rel))) return
+  const systeme = read(join(ROOT, rel))
+  const vides = ['Produits aimés', 'Produits refusés'].filter((nom) => {
+    const valeur = new RegExp(`^\\|\\s*\\*\\*${nom}\\*\\*\\s*\\|(.*)\\|\\s*$`, 'm').exec(systeme)?.[1].trim()
+    return !valeur || /^_.*_$/.test(valeur)
+  })
+  if (vides.length > 0) {
+    warn(`${rel} § Direction : ${vides.join(' et ')} à remplir — trois produits réels de chaque (skill design, étape 0).`)
+  }
+}
+
+/** Copie du starter antérieure au moteur partagé : elle lirait `--ouvre` comme une route. */
+function capturesDeRecette({ ROOT, read, warn }) {
+  const rel = 'scripts/ui-shots-recette.mjs'
+  if (!existsSync(join(ROOT, rel)) || read(join(ROOT, rel)).includes('ui-shots-capture')) return
+  warn(`${rel} : version sans \`--ouvre\`, à recopier depuis .method/starters/supabase-auth/ui-shots-recette.mjs.`)
+}
+
+export function verifierDesign(outils) {
+  reglesDeBaseHorsLayer(outils)
+  surfacesSansHauteurMax(outils)
+  maquettesOubliees(outils)
+  directionVide(outils)
+  capturesDeRecette(outils)
 }

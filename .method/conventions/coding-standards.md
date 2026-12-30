@@ -70,11 +70,38 @@ trois traitements contradictoires du même cas (throw / return / redirect).
 - Schemas Zod : UN schema par entité dans `lib/schemas/`, utilisé par le form ET par l'action
 - Types : générés depuis Supabase (`database.ts`), enrichis dans `types/index.ts`
 - Composants : vérifier `component-registry.md` AVANT de créer
-- Factoriser à partir de 2 occurrences, pas avant (pas d'abstraction prématurée)
+- Factoriser à partir de 2 occurrences, pas avant (pas d'abstraction prématurée) : la deuxième est
+  un seuil de § Consolider avant d'ajouter
 - Toute surface nouvelle — composant, hook, util, abstraction, prop optionnelle, option de
   config, dépendance — porte **ce qui casse sans elle aujourd'hui**
   (`CLAUDE.md § Justifier une surface nouvelle`). Pas de justification au présent → retirer la
   surface, ne pas la documenter
+
+## Consolider avant d'ajouter
+
+Dès l'échelle Standard, avant la première ligne : regarder ce que la fonctionnalité fait à la zone
+qu'elle touche. **Un seuil franchi devient une question à l'utilisateur**, jamais une note « refacto
+écarté ».
+
+| Seuil | Se constate par |
+|-------|-----------------|
+| La fonctionnalité écrirait une autre version d'un calcul, d'une règle métier, d'une requête, d'un format ou d'un composant qui existe déjà | recherche sur le concept, citée |
+| Un composant ou une fonction partagée reçoit sa 3e option qui change son rendu ou son comportement | sa signature |
+| Un 3e cas particulier sur le même type, statut ou rôle, dans une même fonction | ses `if` / `switch` |
+| Un fichier dépasserait la limite de longueur | `max-lines` échouerait (`pnpm lint`) |
+| Une table reçoit une 3e colonne qui ne vaut que pour une partie de ses lignes | la migration |
+| La fonctionnalité contourne un comportement existant au lieu de le changer | la condition ou le commentaire qui contourne |
+| La zone est déjà notée dans `docs/consolidations.md` | recherche des fichiers touchés dans ce document |
+
+- **La question** (`AskUserQuestion`, avec celle des maquettes s'il y en a) : *ajouter tel quel*,
+  *consolider d'abord*, *repenser* (une autre approche du problème, nommée). Chaque option dit en mots
+  simples ce que l'utilisateur y gagne, ce que ça coûte maintenant et ce que ça coûtera ensuite. La
+  recommandée en premier.
+- **La consolidation est un commit à part, avant la fonctionnalité** : aucun changement visible, tests
+  identiques avant et après, limitée à la zone touchée. Si elle échoue, elle s'annule seule.
+- **Refusée**, elle s'ajoute à `docs/consolidations.md` (créé au premier refus : date, fichiers, constat,
+  seuil) et se repose au prochain passage sur la zone. Faite, sa ligne s'efface.
+- **Aucun seuil** : l'écrire avec les recherches faites. Pas de question.
 
 ## Imports
 

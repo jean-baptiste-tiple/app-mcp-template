@@ -32,7 +32,7 @@ la demande touche :
 **Story seule** est le niveau attendu quand `dev` propose « je cadre une story d'abord » :
 écrire la story depuis `.method/templates/story.tmpl.md` — AC en Given/When/Then, fichiers à
 créer, tests attendus, tags `Conventions`, **rayon d'impact** (appelants avec commande citée,
-doublons, effet produit, refacto proposé ou écarté — `CLAUDE.md § Avant de coder`) — **sans
+doublons, effet produit, seuils de `coding-standards.md § Consolider avant d'ajouter`) — **sans
 toucher au PRD ni à l'architecture**. Gate réduit à `.method/checklists/story-ready.md`. Puis
 **rendre la main à `dev`** sur cette story.
 
@@ -103,14 +103,16 @@ Trois situations, toutes valides :
   PROJET » de `globals.css`, police de `layout.tsx`) sera modifié par `dev` à la story de setup
 - **Pas de maquettes, thème neutre gardé** → ne rien faire, le dire, passer à la suite
 
-Dans les trois cas, remplir **`docs/design/system.md § Direction`** (audience, densité, ton,
-références, interdits, autorisations, pages marketing) : c'est ce que `dev` et les sous-agents
-lisent avant de dessiner un écran, et ce qui autorise ou non un écart à `ui-patterns.md`.
-Vide, la direction est celle du thème neutre : le dire plutôt que laisser le tableau en
-gabarit. Chaque story avec écran porte une section **Design** : le brief du skill `design`
-(sous-agent `designer`, `.method/templates/design-brief.tmpl.md`). Le cadrage peut le produire
-pour les stories prioritaires ; sinon `dev` le lance avant de coder (`story-ready.md`). Ses
-arbitrages (verdict `repenser l'écran`, options divergentes) se posent ici via `AskUserQuestion`.
+Dans les trois cas, remplir **`docs/design/system.md § Direction`** : c'est ce que les
+sous-agents lisent avant de dessiner un écran. **Obligatoire au niveau initial** : poser
+(`AskUserQuestion`) **trois produits que l'équipe aime** et **trois qu'elle refuse**, avec ce qu'on
+en garde et ce qu'on en refuse. Des noms de produits réels orientent un écran mieux que des adjectifs.
+Audience, densité, ton, interdits et autorisations se déduisent des réponses et se font confirmer.
+
+Chaque story avec écran porte une section **Design** : le brief du skill `design`. Ses maquettes
+sont du code, elles attendent donc le développement : `dev` lance le skill avant de coder la story
+(`story-ready.md`). Le cadrage n'écrit que le problème et l'existant décrit depuis le code ;
+captures, mesures et verdict viennent avec le skill.
 
 L'absence de maquette n'est jamais un blocage : les stories portent alors une description
 textuelle ou `N/A`.

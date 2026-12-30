@@ -54,7 +54,8 @@ l'environnement) : `SUPABASE_SERVICE_ROLE_KEY` (secret, jamais préfixé `NEXT_P
 `UI_SHOTS_EMAIL` (obligatoire, sans défaut : email d'un compte de recette existant, avec le rôle
 dont les écrans sont à capturer), `UI_SHOTS_NEXT` (page qui vérifie la session, défaut `/` : un
 renvoi vers `/login` fait échouer le script) et `UI_SHOTS_BASE_URL` (défaut `http://localhost:3000`).
-Usage : `pnpm ui:shots:recette <route…> [--onglets "Onglet A,Onglet B"]`.
+Usage : `pnpm ui:shots:recette <route> [--ouvre "Bouton"] [--onglets "Onglet A,Onglet B"]` ; le
+script reprend le moteur de `scripts/ui-shots-capture.mjs`.
 
 ### Canal MCP (OAuth 2.1)
 Au tableau de bord Supabase (Authentication → OAuth Server) : activer le serveur OAuth et

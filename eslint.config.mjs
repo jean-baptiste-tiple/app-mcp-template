@@ -18,6 +18,8 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "next-env.d.ts",
+    // Maquettes jetables du skill `design`, jamais commitées : leur longueur ne bloque pas `verify`.
+    "**/maquettes-temp/**",
   ]),
   {
     // Ces règles remplacent des sections de prose supprimées de coding-standards.md.

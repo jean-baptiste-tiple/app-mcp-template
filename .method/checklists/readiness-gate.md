@@ -14,6 +14,7 @@
 - [ ] `docs/prd.md` est rempli, organisé par parcours utilisateur
 - [ ] `docs/architecture.md` est rempli, modèle de données défini (ou « sans base de données », déclaré)
 - [ ] `docs/design/system.md` a les tokens (couleurs, typo, spacing)
+- [ ] `docs/design/system.md § Direction` nomme trois produits aimés et trois refusés, avec ce qu'on en garde ou refuse
 - [ ] Au moins 1 epic dans `docs/epics/` et 1 story 🟢 Ready dans `docs/stories/`
 - [ ] (niveau Initial) `docs/brief.md` est rempli et validé — en Évolution sur un projet qui n'a jamais eu de brief, déclarer sans objet
 

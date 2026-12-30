@@ -39,10 +39,9 @@
 ## Design
 
 <!-- Story avec écran : brief du sous-agent `designer` (skill `design`), selon
-     `.method/templates/design-brief.tmpl.md` : existant capturé, zoom arrière et verdict
-     d'intégration (ajouter / réorganiser l'encart / repenser l'écran), options dont la plus
-     petite, spécification (hiérarchie, retraits, composants, états, mobile, texte exact),
-     critères d'acceptation design, arbitrages tranchés par l'utilisateur.
+     `.method/templates/design-brief.tmpl.md` : existant mesuré, verdict (ajouter / réorganiser
+     la zone / repenser l'écran), variantes maquettées et choix de l'utilisateur, spécification
+     jusqu'au texte exact, critères d'acceptation design.
      Rien de visible : « N/A » et la raison. -->
 
 ## Implémentation
@@ -81,9 +80,10 @@
      (CLAUDE.md § Projet). « Aucun » avec la raison. -->
 - …
 
-### Refacto
-<!-- Proposé ou écarté, écrit. Proposé ⇒ question posée via AskUserQuestion, avec le coût et ce
-     qui se passe sans lui. Jamais fait sans accord, jamais tu. -->
+### Consolidation
+<!-- Seuils de coding-standards.md § Consolider avant d'ajouter. Franchi ⇒ question posée via
+     AskUserQuestion (ajouter tel quel / consolider d'abord / repenser) et réponse écrite ici ;
+     consolider d'abord = un commit à part avant la story. Aucun ⇒ les recherches faites. -->
 - …
 
 ## Tests attendus

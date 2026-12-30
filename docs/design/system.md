@@ -23,8 +23,9 @@
 
 ## Direction
 
-> Remplie par `/plan` (artefact « design ») ou à la story de setup. Tant qu'elle est vide, la
-> direction est celle du thème neutre : densité compacte (lignes de tableau de 33 px, 14 lignes et
+> Remplie au démarrage du projet : par `/plan` (artefact « design »), à la story de setup, ou par le
+> skill `design` au premier écran, qui pose la question. `check:framework` avertit tant qu'elle est vide
+> dans un projet dérivé. Vide, la direction est celle du thème neutre : densité compacte (lignes de tableau de 33 px, 14 lignes et
 > leur total sans défiler à 1280 × 800, aucune phrase sous un titre), ton fonctionnel, aucun écart
 > aux interdits de `ui-patterns.md § Signatures IA`. C'est ce que lit un sous-agent avant de
 > dessiner un écran, et ce qui autorise ou non un écart à la convention `ui`.
@@ -34,7 +35,8 @@
 | **Audience** | _qui utilise l'app, dans quel contexte (bureau, terrain, mobile en déplacement)_ |
 | **Densité** | _compacte (défaut) / aérée : combien d'informations par écran, avec un exemple ; se règle dans le bloc « THÈME PROJET »_ |
 | **Ton** | _trois mots au plus (sobre, chaleureux, technique…) et une référence réelle_ |
-| **Références** | _produits ou écrans que l'équipe cite comme modèle, avec ce qu'on en garde_ |
+| **Produits aimés** | _trois produits réels, et pour chacun la chose précise qu'on en garde (densité des listes, place des actions, ton des textes)_ |
+| **Produits refusés** | _trois produits réels, et pour chacun ce qu'on n'en veut pas_ |
 | **Interdits du projet** | _ce qui ne doit jamais apparaître ici, au-delà de la convention_ |
 | **Autorisations** | _signatures de `ui-patterns.md § Signatures IA` explicitement acceptées, avec la raison_ |
 | **Pages marketing** | _oui / non ; si oui, lesquelles_ |

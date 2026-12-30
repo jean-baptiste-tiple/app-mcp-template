@@ -27,8 +27,8 @@ trois adaptateurs (action, outil MCP, route `/api/v1` à clé d'API, ADR-003).
 ## Avant de coder
 
 - **Toute décision qui revient à l'utilisateur passe par `AskUserQuestion`, jamais par une phrase dans un récap.** Demande à plusieurs lectures, arbitrage produit, refacto proposé, option écartée qui coûterait à rattraper : la question porte le contexte nécessaire pour trancher — par option, sa conséquence et son coût — et la recommandation en premier. Le filtre reste « des lectures différentes mènent à un travail matériellement différent » ; le reste se tranche seul et s'écrit dans le récap. Un **sous-agent ne tranche pas** : il s'arrête et remonte l'arbitrage au pilote, qui pose la question ; la consigne se met dans son prompt. Contrôlable sur la trace : un arbitrage rendu en prose (« j'ai choisi X », « à toi de voir ») sans appel à l'outil est une violation. *(Demande JB 2026-08-28.)*
-- **Edits chirurgicaux.** Chaque ligne changée trace à la demande. Pas de cleanup adjacent, pas de reformatage opportuniste, pas de refacto non demandé. Dead code repéré : le mentionner, pas le supprimer. Un refacto **repéré** n'est pas un refacto **fait** : il se nomme dans le rayon d'impact et devient une question (§ ci-dessus), pas un silence.
-- **Rayon d'impact avant d'éditer, dès l'échelle Standard.** Le plus petit changement local, répété N fois sans regarder autour, produit un Frankenstein : doublons, appelants oubliés, effets de bord que personne n'a nommés. Avant la première ligne — dans la story (section « Rayon d'impact ») ou dans le plan proposé en live — quatre items, chacun observable : **(1) Appelants** : pour chaque fonction, table, colonne, composant ou Server Action modifié, les usages trouvés (**commande de recherche citée**, chemin absolu) et ce qui change pour chacun ; « aucun autre appelant » se prouve par la commande, jamais par affirmation. **(2) Doublons** : ce qui fait déjà la même chose (`component-registry.md` + recherche sur le concept), avec le verdict réutiliser / fusionner / laisser et sa raison. **(3) Effet produit** : quel parcours voit une différence hors de l'écran modifié — autre route ou layout partagé, Server Action appelée ailleurs, policy RLS, webhook ou cron, email transactionnel, export / sitemap / SEO ; **un projet dérivé de ce template remplace cette liste par ses propres systèmes** (§ Projet). **(4) Refacto** : proposé ou écarté, écrit ; s'il est proposé, il est posé en question avec son coût et ce qui se passe sans lui. Contrôlable : un plan ou une story Standard+ sans ces quatre items, ou un item (1) sans commande citée, est une violation. Micro en est exempt — sinon plus personne ne le fait. *(Demande JB 2026-08-28.)*
+- **Edits chirurgicaux.** Chaque ligne changée trace à la demande. Pas de cleanup adjacent, pas de reformatage opportuniste, pas de refacto non demandé. Dead code repéré : le mentionner, pas le supprimer. Une consolidation **repérée** n'est pas **faite** : elle devient une question (§ ci-dessus), pas un silence.
+- **Rayon d'impact avant d'éditer, dès l'échelle Standard.** Le plus petit changement local, répété N fois sans regarder autour, produit un Frankenstein : doublons, appelants oubliés, effets de bord que personne n'a nommés. Avant la première ligne — dans la story (section « Rayon d'impact ») ou dans le plan proposé en live — quatre items, chacun observable : **(1) Appelants** : pour chaque fonction, table, colonne, composant ou Server Action modifié, les usages trouvés (**commande de recherche citée**, chemin absolu) et ce qui change pour chacun ; « aucun autre appelant » se prouve par la commande, jamais par affirmation. **(2) Doublons** : ce qui fait déjà la même chose (`component-registry.md` + recherche sur le concept), avec le verdict réutiliser / fusionner / laisser et sa raison. **(3) Effet produit** : quel parcours voit une différence hors de l'écran modifié — autre route ou layout partagé, Server Action appelée ailleurs, policy RLS, webhook ou cron, email transactionnel, export / sitemap / SEO ; **un projet dérivé de ce template remplace cette liste par ses propres systèmes** (§ Projet). **(4) Consolidation** : les seuils de `coding-standards.md § Consolider avant d'ajouter` ; franchi, la question est posée (ajouter tel quel, consolider d'abord dans un commit à part, repenser) ; aucun, les recherches sont citées. Contrôlable : un plan ou une story Standard+ sans ces quatre items, ou un item (1) sans commande citée, est une violation. Micro en est exempt — sinon plus personne ne le fait. *(Demande JB 2026-08-28.)*
 - **Critères de succès vérifiables d'abord.** Reformuler la tâche en checks concrets : test qui reproduit le bug, assertion qui valide la feature, type-check qui passe. Pas de « make it work » flou.
 - **Push back quand c'est justifié.** Approche plus simple disponible ou dette évidente créée : le dire avant d'exécuter.
 - **Base à jour avant un chantier documentaire.** `git fetch` et écart avec `origin/main` constatés avant d'écrire dans `docs/`, `.method/` ou `CLAUDE.md`. Une règle écrite sur une base périmée cite des chemins morts.
@@ -163,7 +163,7 @@ Tout vit dans `.claude/skills/`. Un skill se déclenche **sur l'intention** et r
 | Skill | Déclenchement | Rôle |
 |-------|---------------|------|
 | `dev` | auto — modification de `src/`, `tests/`, `supabase/`, config | 2 modes (lecture / écriture) × 3 échelles |
-| `design` | auto — changement visible dès l'échelle Standard | Brief avant code (sous-agent `designer`), critique sur captures après (sous-agent `design-critic`) |
+| `design` | auto — changement visible dès l'échelle Standard | Maquettes choisies par l'utilisateur avant le code (sous-agent `designer`), critique sur captures après (sous-agent `design-critic`) |
 | `revue` | auto — fin d'implémentation dès l'échelle Standard | Conventions routées, confrontées au diff |
 | `verify` | auto — « vérifie », « ça compile ? », après un fix | `pnpm verify` : 4 checks + reçu |
 | `commit-push` | auto — « commit », « push », « envoie » | Checks (sans les rejouer) + changelog + commit + push |
@@ -201,8 +201,8 @@ par un skill existe.
 | Agent | Lancé par | Outils | Rôle |
 |-------|-----------|--------|------|
 | `implementer` | le pilote (session Fable, ou lot parallélisable) | tous | Écrit un lot selon la méthode : conventions, rayon d'impact, tests, `verify`, captures UI |
-| `designer` | skill `design`, avant le code | lecture + captures | Brief de design : existant, zoom arrière, options, spécification |
-| `design-critic` | skill `design`, après le rendu | lecture + captures | Critique à contexte neuf sur captures, `checklists/design-review.md` |
+| `designer` | skill `design`, avant le code | tous, écriture limitée aux maquettes | Brief et 2 ou 3 maquettes jetables, puis spécification de la variante choisie |
+| `design-critic` | skill `design`, après le rendu | lecture + captures | Critique à contexte neuf : maquette, écran de référence, `checklists/design-review.md` |
 | `reviewer` | skill `revue`, dès l'échelle Module | lecture + commandes | Relecture de code à contexte neuf, protocole de `revue` |
 | `auditor` | skill `audit`, un lot par agent | lecture + rapport | Audit d'un lot de l'existant |
 
@@ -211,10 +211,11 @@ par un skill existe.
   d'impact dès Standard, tests, interdiction de commiter, **interdiction de trancher un
   arbitrage**) est dans le fichier de l'agent : il s'arrête et remonte, le pilote pose la question
   via `AskUserQuestion` (§ Avant de coder). Le commit reste au pilote.
-- **Penser, coder et juger restent des agents distincts.** Seul l'`implementer` écrit ; les
-  quatre autres n'ont pas les outils pour modifier le code. Un agent qui juge ne reçoit jamais le
-  raisonnement de celui qui a produit : le `design-critic` reçoit le brief, les routes et les
-  captures avant ; le `reviewer` la demande, le périmètre et le récap des surfaces nouvelles.
+- **Penser, coder et juger restent des agents distincts.** Seul l'`implementer` écrit le code livré ;
+  le `designer` n'écrit que des maquettes jetables, les trois autres rien. Un agent qui juge ne reçoit
+  jamais le raisonnement de celui qui a produit : le `design-critic` reçoit le brief, les routes, les
+  captures avant et la maquette ; le `reviewer` la demande, le périmètre et le récap des surfaces
+  nouvelles.
 
 ## Modifications documentaires
 
@@ -233,14 +234,14 @@ C'est volontaire — mais trois règles s'appliquent quand même, et personne d'
 3. **Une entrée de changelog** seulement si la modification change ce qu'un lecteur doit faire.
    Une reformulation n'en mérite pas.
 
-`docs/changelog.md`, `.method/sprint/`, `docs/stories/`, `docs/decisions/` et le registry sont
+`docs/changelog.md`, `.method/sprint/`, `docs/stories/`, `docs/decisions/`, les consolidations refusées et le registry sont
 exclus du reçu de vérification : les éditer n'invalide pas des checks déjà passés.
 
 ## Vérifier, commiter, pousser
 
 - **Pendant l'implémentation :** `pnpm type-check` seul, à chaque itération.
 - **Une fois terminé :** `pnpm verify` — les 4 checks (`check:framework`, `type-check`, `lint`, `test`) **et** l'écriture du reçu. Ne jamais lancer les 4 commandes séparément.
-- **Diff UI :** `pnpm ui:shots <routes touchées>` avant la review, hors reçu (il démarre un serveur). Les captures sont lues et citées par `revue`, elles ne sont pas versionnées. Écrans derrière la connexion (starter `supabase-auth` installé) : `pnpm ui:shots:recette <route> [--onglets "A,B"]`, qui ouvre une session sur le compte de recette `UI_SHOTS_EMAIL` par un lien généré avec la clé service (aucun email), `ui:shots` seul ne capturant que la page de connexion ; les deux prennent le Chromium du conteneur cloud quand la révision de Playwright manque.
+- **Diff UI :** `pnpm ui:shots <routes touchées>` avant la review, `--ouvre "<bouton>"` pour un tiroir ou un dialogue, hors reçu (il démarre un serveur). Il affiche les mesures de chaque écran, à comparer à l'écran de référence. Les captures sont lues et citées par `revue`, elles ne sont pas versionnées. Écrans derrière la connexion (starter `supabase-auth` installé) : `pnpm ui:shots:recette <route> [--onglets "A,B"]`, qui ouvre une session sur le compte de recette `UI_SHOTS_EMAIL` par un lien généré avec la clé service (aucun email), `ui:shots` seul ne capturant que la page de connexion ; les deux prennent le Chromium du conteneur cloud quand la révision de Playwright manque.
 - **Pour commiter :** skill `commit-push`. Il lance `pnpm verify:cached`, qui ne rejoue les checks que si le code a bougé depuis le dernier passage.
 - **Modification de doc seule :** `pnpm verify:cached` ne lance que `check:framework` quand tout ce qui diffère de HEAD est un `.md` sous `.method/`, `docs/`, `.claude/skills/`, `.claude/agents/`, ou `CLAUDE.md` / `README.md` à la racine (`node scripts/verify-receipt.mjs docs-only`). Il écrit un reçu doc (`scope: "docs"`), que le gate n'accepte que si ce qui diffère de HEAD est encore de la doc seule, ou rien (rebase, merge après le commit de doc) ; tout autre commit exige `pnpm verify`, et un reçu doc ne dispense jamais un `verify` mutualisé de tourner.
 - **C'est un gate appliqué, pas une convention.** `.claude/hooks/enforce-git-gate.mjs` bloque tout `git commit` / `git push` direct, et refuse un commit dont le reçu ne couvre pas l'état exact du code. `--no-verify` et `--force` sont bloqués sans échappement possible.
@@ -353,7 +354,7 @@ Thème **neutre, à personnaliser par projet** : bloc « THÈME PROJET » de `sr
 
 - **Réutiliser avant de créer** : `.method/conventions/component-registry.md` puis `src/components/ui/`.
 - **Classes sémantiques uniquement** (`bg-primary`, `text-muted-foreground`, `border-border`). Aucune couleur Tailwind numérotée (`bg-emerald-500`), aucun hex, aucun `dark:` de couleur dans `src/` (`check:framework`).
-- **Penser le produit avant de coder l'écran.** Dès l'échelle Standard, tout changement visible passe par le skill `design` : brief du sous-agent `designer` (existant capturé, zoom arrière « l'écran supporte-t-il encore la fonctionnalité ? », options dont la plus petite, verdict ajouter / réorganiser l'encart / repenser l'écran), puis critique du sous-agent `design-critic` sur captures (`checklists/design-review.md`). Un verdict « repenser l'écran » se pose en question. Règles : `ui-patterns.md § Intégrer une fonctionnalité` et `§ Principes UX`.
+- **Penser le produit avant de coder l'écran.** Dès l'échelle Standard, tout changement visible passe par le skill `design` : existant mesuré, verdict (ajouter / réorganiser la zone / repenser l'écran), 2 ou 3 maquettes avec les vrais composants, choix de l'utilisateur sur captures, puis critique du sous-agent `design-critic` face à la maquette et à l'écran de référence (`checklists/design-review.md`). Une simple colonne, un champ ou un filtre en est dispensé. Règles : `ui-patterns.md § Intégrer une fonctionnalité` et `§ Principes UX`.
 - **Mobile d'abord, trois largeurs, deux thèmes.** Un écran est terminé quand ses captures à 375, 768 et 1280 px, en clair et en sombre (`pnpm ui:shots <route>`), ont été lues et citées en review. Composition, responsive, texte et signatures IA : convention `ui-patterns.md`, tag `ui`, routée sur tout composant et toute page.
 - **Aucun tiret cadratin dans une chaîne visible** (`check:framework`). *(Décision JB 2026-10-09.)*
 

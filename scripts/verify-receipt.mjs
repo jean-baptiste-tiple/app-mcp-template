@@ -65,6 +65,7 @@ const EXCLUS = [
   /^\.method\/sprint\//,
   /^docs\/stories\//,
   /^docs\/decisions\//,
+  /^docs\/consolidations\.md$/,
   /^\.method\/conventions\/component-registry\.md$/,
 ]
 const estExclu = (path) => EXCLUS.some((r) => r.test(path))

@@ -178,6 +178,17 @@ function status() {
   console.log(busy.length ? `Sessions qui écrivent : ${busy.map((s) => s.session.slice(0, 8)).join(', ')}.` : 'Aucune session en écriture.')
 }
 
+/**
+ * Argument ajouté par pnpm après la commande de `package.json` : le shell doit le rendre tel quel.
+ * Sans guillemets, `--ouvre "Actions > Supprimer"` se coupait aux espaces et écrivait un fichier.
+ */
+export function pourLeShell(argument, platform = process.platform) {
+  if (/^[\w./:=@-]+$/.test(argument)) return argument
+  // Windows : un antislash ne s'échappe que devant un guillemet, celui de fin compris (`tests\e2e\`).
+  if (platform === 'win32') return `"${argument.replace(/(\\*)("|$)/g, (_, b, g) => b + b + (g && '\\"'))}"`
+  return `'${argument.replaceAll("'", "'\\''")}'`
+}
+
 async function main() {
   const [task, ...rest] = process.argv.slice(2)
   if (task === 'status') return status(), 0
@@ -187,7 +198,8 @@ async function main() {
     process.stderr.write('usage : long-run.mjs <tâche> [--freeze] -- <commande> | wait | status\n')
     return 2
   }
-  return run(task, rest.slice(0, sep).includes('--freeze'), rest.slice(sep + 1).join(' '))
+  const [command, ...ajoutes] = rest.slice(sep + 1)
+  return run(task, rest.slice(0, sep).includes('--freeze'), [command, ...ajoutes.map(pourLeShell)].join(' '))
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

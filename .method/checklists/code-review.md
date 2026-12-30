@@ -33,15 +33,24 @@ Point de contrôle de `CLAUDE.md § Justifier une surface nouvelle` — ne pas y
 - [ ] Aucune surface justifiée au futur (« on pourrait vouloir », « pour rester générique », « ce sera utile quand ») — une telle surface est **à retirer**, pas à documenter
 - [ ] (hors Micro) Le récap **nomme l'option d'un cran plus simple écartée** et la raison de l'écarter. Une seule solution présentée = aucun arbitrage rendu
 
+## Consolidation
+
+Point de contrôle de `coding-standards.md § Consolider avant d'ajouter`, dès l'échelle Standard.
+
+- [ ] Le rapport dit quels seuils sont franchis, ou « aucun » avec les recherches faites. Seuil franchi sur le diff et absent du rapport = finding MOYENNE
+- [ ] Tout seuil franchi a été **posé en question** ; la réponse est citée
+- [ ] Consolidation acceptée : son commit précède la fonctionnalité et ne modifie aucun test
+- [ ] Consolidation refusée : elle a sa ligne dans `docs/consolidations.md`
+
 ## Preuve visuelle
 
 Due dès qu'un fichier du périmètre active le tag `ui` (`.method/conventions/_index.md`). Les
 règles de composition sont dans `ui-patterns.md` ; cette rubrique ne vérifie que la preuve.
 
-- [ ] `pnpm ui:shots <routes touchées>` a tourné et le rapport cite les chemins des captures lues (375, 768, 1280 ; clair et sombre). Diff UI sans capture citée = review incomplète, verdict ❌
+- [ ] `pnpm ui:shots <routes touchées>` a tourné, `--ouvre` pour chaque tiroir ou dialogue du diff, sur des données qui remplissent l'écran ; le rapport cite les chemins des captures lues (375, 768, 1280 ; clair et sombre). Diff UI sans capture citée = review incomplète, verdict ❌
 - [ ] Ce que les captures montrent est écrit en une phrase par largeur : débordement, lisibilité en sombre, bouton principal visible, titres sur deux lignes maximum
 - [ ] La lecture de design (plan ou story) correspond à ce que les captures montrent ; un écart est un finding sourcé `ui-patterns.md § Lecture de design`
-- [ ] (Standard+ avec changement visible) Un brief de design existe (story § Design ou plan) et le sous-agent `design-critic` a rendu `APPROVED` sur les captures après, en deux cycles au plus, ou les findings restants ont été posés à l'utilisateur ; le rapport porte la ligne `Design :` (skill `design`). Sans brief ni critique : verdict ❌
+- [ ] (Standard+ avec changement visible) Un brief de design existe (story § Design ou plan), l'utilisateur a choisi une maquette quand le verdict n'est pas `ajouter` (session sans utilisateur : recommandation retenue, annoncée « à confirmer » en tête du rapport), et le sous-agent `design-critic` a rendu `APPROVED` sur les captures après, en deux cycles au plus, ou les findings restants ont été posés à l'utilisateur ; le rapport porte la ligne `Design :` (skill `design`). Sans brief, choix ni critique : verdict ❌
 
 ## Conformité à la demande
 

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -7,13 +8,18 @@ import { verifierGlobsVivants, verifierInvariants } from "../../scripts/check-fr
 
 const roots: string[] = []
 
-function allErrorsFor(files: Record<string, string>, warnings: string[] = []): string[] {
+function allErrorsFor(
+  files: Record<string, string>,
+  warnings: string[] = [],
+  prepare: (root: string) => void = () => {}
+): string[] {
   const root = mkdtempSync(join(tmpdir(), "invariants-"))
   roots.push(root)
   for (const [f, content] of Object.entries(files)) {
     mkdirSync(join(root, f, ".."), { recursive: true })
     writeFileSync(join(root, f), content)
   }
+  prepare(root)
   const walk = (dir: string, out: string[] = []): string[] => {
     for (const e of readdirSync(dir)) {
       const p = join(dir, e)
@@ -219,6 +225,59 @@ describe("verifierInvariants — surfaces flottantes sans hauteur maximale", () 
   it("should ignore contents that stay in the page flow, and tooltips", () => {
     expect(surfaceErrors(content("TabsPrimitive.Content", "mt-2"))).toEqual([])
     expect(surfaceErrors(content("TooltipPrimitive.Content", "z-50"))).toEqual([])
+  })
+})
+
+describe("verifierInvariants — maquettes jetables", () => {
+  const relances = "src/app/(dashboard)/maquettes-temp/relances"
+  const files = {
+    [`${relances}/a/page.tsx`]: "export default function A() {}\n",
+    [`${relances}/b/page.tsx`]: "export default function B() {}\n",
+  }
+  const messages = (toStage: string[]) => {
+    const warnings: string[] = []
+    const errors = allErrorsFor(files, warnings, (root) => {
+      execFileSync("git", ["init", "-q"], { cwd: root })
+      if (toStage.length > 0) execFileSync("git", ["add", ...toStage], { cwd: root })
+    })
+    const only = (list: string[]) => list.filter((m) => m.includes("maquettes jetables"))
+    return { errors: only(errors), warnings: only(warnings) }
+  }
+
+  it("should fail once per subject when git tracks its mockups", () => {
+    const { errors, warnings } = messages(["src"])
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain(`${relances} :`)
+    expect(warnings).toEqual([])
+  })
+
+  it("should only warn while the user is choosing, so that other commits still pass", () => {
+    const { errors, warnings } = messages([])
+    expect(errors).toEqual([])
+    expect(warnings).toHaveLength(1)
+  })
+})
+
+describe("verifierInvariants — direction du projet", () => {
+  const systeme = (aimes: string, refuses: string) =>
+    `## Direction\n\n| Champ | Valeur |\n|---|---|\n| **Produits aimés** | ${aimes} |\n| **Produits refusés** | ${refuses} |\n`
+  const avertissements = (files: Record<string, string>) => {
+    const warnings: string[] = []
+    allErrorsFor(files, warnings)
+    return warnings.filter((w) => w.includes("§ Direction"))
+  }
+
+  it("should warn in a derived project while a row is missing or still the placeholder", () => {
+    const [warning] = avertissements({ "docs/design/system.md": systeme("Linear : listes denses", "_trois produits_") })
+    expect(warning).toContain("Produits refusés à remplir")
+    expect(avertissements({ "docs/design/system.md": "## Direction\n" })).toHaveLength(1)
+  })
+
+  it("should stay silent once filled, and in the template itself", () => {
+    expect(avertissements({ "docs/design/system.md": systeme("Linear : listes denses", "SAP : menus") })).toEqual([])
+    expect(
+      avertissements({ "docs/design/system.md": systeme("_a_", "_b_"), ".method/sync-manifest.json": "{}" })
+    ).toEqual([])
   })
 })
 

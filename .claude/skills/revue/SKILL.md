@@ -82,7 +82,7 @@ montre. Sans capture, la review d'un diff UI est incomplète et le verdict est �
 
 **Si le changement visible est Standard ou Module** : la critique design est due. Si le skill
 `design` ne l'a pas déjà rendue, lancer l'agent `design-critic` (`subagent_type: "design-critic"`) avec le
-brief, les routes et les captures avant. Ses findings HAUTE et MOYENNE entrent dans le tableau
+brief, les routes, les surfaces à ouvrir, les captures avant et celles de la maquette. Ses findings HAUTE et MOYENNE entrent dans le tableau
 de cette review avec leur source (`checklists/design-review.md § <section>`, `ui-patterns.md
 § <section>` ou un critère d'acceptation design du brief). Pas de brief du tout : finding HAUTE
 `code-review.md § Preuve visuelle`.
@@ -132,8 +132,9 @@ citations présentes dans les fichiers versionnés, pas celles produites à la v
 Périmètre   : <n> fichiers
 Conventions : <liste>
 Arbitrage   : <option d'un cran plus simple écartée> — <raison de l'écarter>
+Consolidation : <seuil franchi, réponse de l'utilisateur, commit> — ou « aucun seuil : <recherches> »
 Captures    : <chemins .ui-shots/ lus, une phrase par largeur> — ou « tag ui inactif »
-Design      : <verdict du design-critic>, <n> cycle(s), brief en <story § Design | plan> — ou « Micro » / « rien de visible »
+Design      : maquette <A|B|C> choisie | sans maquette (`ajouter`), <verdict du design-critic>, <n> cycle(s), brief en <story § Design | plan> — ou « Micro » / « rien de visible »
 
 ### Problèmes
 

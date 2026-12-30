@@ -13,9 +13,9 @@ BASSE, donc jamais corrigés. Les règles marquées *(mécanisé)* sont vérifi�
 ## Lecture de design
 
 **Dès l'échelle Standard**, tout changement visible (écran nouveau, fonctionnalité intégrée à un
-écran existant, écran repensé) passe par le skill `design` : un brief écrit par le sous-agent
-`designer` avant le code (`.method/templates/design-brief.tmpl.md`), puis une critique sur
-captures par le sous-agent `design-critic` (`checklists/design-review.md`). La ligne ci-dessous
+écran existant, écran repensé) passe par le skill `design` : brief et maquettes du sous-agent `designer`
+avant le code (`.method/templates/design-brief.tmpl.md`), puis critique sur captures du
+sous-agent `design-critic` (`checklists/design-review.md`). La ligne ci-dessous
 ne suffit qu'en **Micro** (libellé, espacement, couleur d'un composant existant).
 
 Avant la première ligne d'un changement visible Micro, écrire **une ligne** dans le plan :
@@ -34,23 +34,21 @@ Avant la première ligne d'un changement visible Micro, écrire **une ligne** da
 
 ## Intégrer une fonctionnalité
 
-Le défaut d'un agent qui code une fonctionnalité est de lui trouver une place sur l'écran, pas de
-se demander si l'écran la supporte encore. Répété N fois, cela produit un écran Frankenstein :
-une boîte de plus à chaque story, plus personne ne sait à quoi sert la page.
+Le défaut d'un agent qui code une fonctionnalité est de lui trouver une place, sans se demander si
+l'écran la supporte encore. Répété, cela produit une boîte de plus à chaque story.
 
-- **Partir de l'écran réel** : captures avant (`pnpm ui:shots <route>`) et inventaire de ce que
-  l'écran fait déjà (tâche principale, action primaire, zones, composants) avant toute
-  proposition. Une route neuve se compare à l'écran voisin le plus proche.
-- **Zoom arrière** : la question n'est pas « où caser le bouton » mais « l'écran dit-il encore en
-  une phrase à quoi il sert, une fois la fonctionnalité ajoutée ». Le brief rend un verdict :
-  - `ajouter` : la fonctionnalité est une variante d'une action ou d'une donnée existante ; elle
-    entre dans une zone ou un composant existant (colonne, filtre, entrée de menu, champ) ;
-  - `réorganiser l'encart` : la zone d'accueil franchit un seuil ci-dessous ; la zone est
-    redessinée, pas complétée ;
-  - `repenser l'écran` : l'écran franchit un seuil, ou la fonctionnalité change sa tâche
-    principale ; l'écran est redessiné, et ce verdict se pose en question à l'utilisateur
-    (`AskUserQuestion`, coût et alternative), jamais en silence.
-- **Seuils qui imposent de réorganiser**, contrôlables sur capture :
+- **Partir de l'écran réel** : captures et mesures avant toute proposition, et ce que l'écran fait
+  déjà. Une route neuve se compare à l'écran voisin.
+- **Verdict**, après avoir vérifié que l'écran dit encore en une phrase à quoi il sert :
+  - `ajouter` : une colonne, un filtre, un champ, une entrée de menu, dans une zone qui ne franchit
+    aucun seuil. Ni maquette ni question ;
+  - `réorganiser la zone` : la zone d'accueil franchit un seuil, elle se redessine ;
+  - `repenser l'écran` : l'écran franchit un seuil, ou la fonctionnalité change sa tâche principale.
+- **Hors `ajouter`, on choisit sur des images.** Deux ou trois maquettes avec les vrais composants et
+  des données réalistes, capturées, montrées à l'utilisateur **avant** le code. Elles diffèrent par la
+  composition ; l'une est l'écran qu'on dessinerait aujourd'hui, la fonctionnalité prévue dès le
+  départ. La recommandée est celle qui sert le mieux la tâche ; la plus petite ne gagne qu'à gain égal.
+- **Seuils**, contrôlables sur capture :
   - plus d'une action primaire visible dans l'écran ou dans une zone autonome ;
   - plus de 5 actions au même niveau dans une barre ou une rangée : regrouper (menu `…`, onglets) ;
   - plus de 7 champs sans regroupement : sections ou étapes ;
@@ -59,14 +57,11 @@ une boîte de plus à chaque story, plus personne ne sait à quoi sert la page.
   - une card ou une section dont le titre ne décrit plus tout son contenu ;
   - une seconde liste d'objets ou une seconde entité que le brief ne justifie pas
     (`§ Principes UX`, un objet par écran).
-- **L'option la plus petite est toujours évaluée** : passer par un composant existant, ou ne
-  rien ajouter de visible (raccourci, action contextuelle, valeur par défaut). Le brief l'écrit,
-  même pour l'écarter.
-- **Intégrer, c'est aussi retirer** : le brief dit ce qui est déplacé, fusionné ou retiré. Une
-  intégration qui n'enlève jamais rien empile.
+- **Intégrer, c'est aussi retirer** : le brief dit ce qui est déplacé, fusionné ou retiré.
 - **Coller à l'existant** : un même concept garde la même représentation partout (composant,
-  libellé, icône, position relative). Avant d'introduire un pattern, chercher celui de l'app
-  (`rg` sur le composant ou le concept) et celui de `/design-system`.
+  libellé, icône, position). Avant un pattern nouveau, chercher celui de l'app et de `/design-system`.
+- **Maquettes jetables** : `src/app/<groupe>/maquettes-temp/<sujet>/{a,b,c}/page.tsx`, supprimées
+  quand le code de la variante choisie passe dans sa vraie route *(mécanisé)*.
 
 ## Principes UX
 
@@ -342,14 +337,27 @@ Si le projet n'a aucune page marketing, cette section ne s'applique pas.
 Une UI se juge en la regardant, pas en lisant ses classes.
 
 - **Avant la review d'un diff UI** : `pnpm ui:shots <routes touchées>` produit, dans
-  `.ui-shots/`, les captures à 375, 768 et 1280 px en clair et en sombre. Le dossier n'est
-  pas versionné. Le script réutilise un serveur qui répond, sinon démarre `pnpm dev` et
-  l'arrête. Sous Git Bash, `MSYS_NO_PATHCONV=1` devant la commande : sans lui, `/` est
-  réécrit en chemin Windows. Le badge de dev de Next reste visible sur les captures ; c'est
-  voulu, il montre aussi l'overlay d'erreur quand l'écran casse.
-- **Écrans derrière la connexion** (starter `supabase-auth`) : `pnpm ui:shots:recette <routes>
-  [--onglets "A,B"]`, mêmes captures avec une session ouverte sur le compte de recette
-  `UI_SHOTS_EMAIL` (variables : README du starter) ; `ui:shots` seul n'y capture que `/login`.
+  `.ui-shots/` (non versionné), les captures à 375, 768 et 1280 px en clair et en sombre, à deux
+  pixels par point et par tranches de 800 px (`…__2.png` : suite de la page). Le script réutilise un
+  serveur qui répond, sinon démarre `pnpm dev` et l'arrête. Sous Git Bash, `MSYS_NO_PATHCONV=1`
+  devant la commande : sans lui, `/` est réécrit en chemin Windows. Le badge de dev de Next reste
+  visible ; c'est voulu, il montre aussi l'overlay d'erreur quand l'écran casse.
+- **Tiroir, dialogue, menu, onglet** : `pnpm ui:shots <route> --ouvre "Relancer"` (répétable ;
+  `--ouvre "Autres actions > Supprimer"` enchaîne) clique par nom accessible et capture la surface à
+  375 × 600, 1280 × 500 et 1280 × 800. `--onglets "A,B"` capture chaque onglet comme une page. Un nom
+  qui désigne plusieurs éléments, ou aucun, fait échouer la commande après les autres captures. Une
+  surface livrée sans capture ouverte n'est pas relue.
+- **Mesures**, affichées après les captures : mots hors tableaux, actions principales, hauteur et
+  nombre de lignes au premier écran, cellules sur deux lignes, textes tronqués ; débordement aux trois
+  largeurs et surfaces ouvertes comprises, que la capture coupe au bord. Elles se
+  lisent **face à l'écran de référence du même type** (`docs/design/system.md § Patterns de page`),
+  capturé dans la même commande : un écart s'explique ou se corrige. Aucun écran de référence de ce
+  type : l'écran de l'app le plus proche, nommé dans le brief ; à défaut, la maquette choisie seule.
+- **Des données qui remplissent l'écran** : assez de lignes, un nom long, un grand montant, le cas
+  d'exception. Une capture d'écran presque vide ne prouve ni les largeurs ni la densité.
+- **Écrans derrière la connexion** (starter `supabase-auth`) : `pnpm ui:shots:recette`, mêmes options
+  avec une session sur le compte de recette `UI_SHOTS_EMAIL` (variables :
+  README du starter) ; `ui:shots` seul n'y capture que `/login`.
 - **La review lit les captures** et cite leurs chemins dans son rapport
   (`code-review.md § Preuve visuelle`). Capture absente sur un diff UI = review incomplète.
 - **Ce que la capture doit montrer** : aucun débordement à 375, sidebar à partir de 768,
@@ -365,9 +373,8 @@ Une UI se juge en la regardant, pas en lisant ses classes.
   attendue, sinon la critique porte sur un autre écran.
 - **Captures du design séparées** : `pnpm ui:shots` vide `.ui-shots/` à chaque run. Le
   `designer` et le `design-critic` copient leurs captures, juste après chaque run, dans leur
-  dossier propre, `.claude/design-shots/<sujet>/brief/` ou `.../critique/` (non versionné), et
-  y mettent tout script de capture ad hoc (survol, tiroir ouvert) ; aucun n'écrit dans le
-  dossier de l'autre ni dans `scripts/`. Le brief et la critique citent ces chemins.
+  dossier propre, `.claude/design-shots/<sujet>/{brief,maquettes,critique}/` (non versionné), et y
+  mettent tout script de capture ad hoc (survol). Le brief et la critique citent ces chemins.
 
 ## Vérifiable
 
@@ -375,6 +382,7 @@ Une UI se juge en la regardant, pas en lisant ses classes.
 |-------|---------|
 | Tokens seuls, pas de `dark:` couleur, pas d'arbitraire, `dvh`, pas de lucide, pas de tiret | `pnpm check:framework` |
 | Collapse mobile déclaré, 3 largeurs, 2 thèmes | captures `.ui-shots/` citées en review |
+| Aucune maquette jetable oubliée | `pnpm check:framework` |
 | Surfaces flottantes bornées et défilantes | `pnpm check:framework`, `pnpm test:e2e` (`overlays.spec.ts`) |
 | Débordement à 375, violations axe, contraste des paires réelles | `pnpm test:e2e` |
 | Lecture de design, réutilisation, états, libellés, signatures IA, objet et gestes | citation de ce fichier en review |

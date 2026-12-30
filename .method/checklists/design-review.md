@@ -2,11 +2,25 @@
 
 <!--
   Lue par le sous-agent `design-critic` (skill `design`, étape critique), et citée par `revue`.
-  Elle juge une UI LIVRÉE, sur captures, contre le brief et l'existant : pas le code (c'est
-  `revue`, conventions routées), pas la conformité mécanique (c'est `check:framework`).
+  Elle juge une UI LIVRÉE, sur captures, contre la maquette choisie, l'écran de référence et
+  l'existant : pas le code (c'est `revue`, conventions routées), pas la conformité mécanique
+  (c'est `check:framework`).
   Chaque finding cite `checklists/design-review.md § <section>`, une règle de `ui-patterns.md`,
   ou un critère d'acceptation design du brief. Sans source : BASSE, non bloquant.
 -->
+
+## Face à la référence
+
+L'écran livré et l'écran de référence du même type (`docs/design/system.md § Patterns de page`), à la
+même largeur, l'un à côté de l'autre. Sans écran de ce type, celui que le brief nomme
+(`ui-patterns.md § Preuve visuelle`). Un écart que la tâche explique n'est pas un finding.
+
+- [ ] **Compacité** : à 1280, autant de lignes ou d'informations utiles au premier écran ; hauteur de ligne identique ; aucune bande vide sans rôle
+- [ ] **Sobriété** : pas plus de mots hors tableaux ; aucune phrase, sous-titre, icône ou cadre dont l'absence ne se remarquerait pas
+- [ ] **Colonnes** : chaque colonne a la largeur de sa donnée, une seule prend le reste ; aucune date, aucun montant ni état coupé, tronqué ou sur deux lignes ; nombres alignés à droite
+- [ ] **Alignements** : titres, filtres, tableaux et boutons partagent les mêmes bords ; les espacements suivent un seul rythme
+- [ ] **Relief** : une seule chose ressort, et c'est celle qui compte ; le reste recule
+- [ ] **Tenue** : montré à côté de la référence et des produits aimés (`docs/design/system.md § Direction`), l'écran paraît fait par la même équipe. Sinon, nommer l'élément exact qui détonne
 
 ## Tâche et hiérarchie
 
@@ -70,16 +84,16 @@
 ## Conformité au brief
 
 - [ ] La version servie est celle du diff : un élément propre au diff est repéré sur la capture avant toute critique (`ui-patterns.md § Preuve visuelle`)
-- [ ] Chaque critère d'acceptation design du brief est vérifié sur une capture citée
-- [ ] Chaque dérive entre la spécification ou la maquette validée et l'écran réel est listée ; tout écart au brief est soit justifié par l'implémenteur, soit un finding
-- [ ] Les données de la maquette et des captures sont cohérentes entre elles : aucun état ni compteur qui en contredit un autre
+- [ ] Chaque critère du brief est vérifié sur une capture citée ou une mesure
+- [ ] Rien de ce qui faisait la maquette choisie ne s'est perdu : ordre des zones, densité, colonnes, action principale ; toute dérive est justifiée par l'implémenteur ou devient un finding
+- [ ] Les données des captures sont cohérentes entre elles : aucun état ni compteur qui en contredit un autre
 
 ## Gravité
 
 | Gravité | Quand |
 |---------|-------|
 | HAUTE | Critère d'acceptation du brief non tenu, tâche principale illisible, action primaire absente ou concurrencée, duplication d'une donnée ou d'une action, contradiction de texte ou de données dans une vue (maquette comprise) |
-| MOYENNE | Une autre case de cette grille cochée « non », avec sa section citée |
+| MOYENNE | Une autre case de cette grille cochée « non », avec sa section citée et, pour § Face à la référence, la mesure ou les deux captures |
 | BASSE | Avis sans source : proposé, jamais bloquant |
 
 Verdict : `APPROVED` si 0 HAUTE et 0 MOYENNE, sinon `CHANGES REQUESTED`.
