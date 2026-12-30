@@ -45,7 +45,7 @@ export default function ResetPasswordPage() {
   return (
     <Card className="w-full">
       <CardHeader className="space-y-1 text-center">
-        <CardTitle className="text-2xl font-bold">
+        <CardTitle className="text-xl font-semibold tracking-tight">
           Nouveau mot de passe
         </CardTitle>
         <CardDescription>

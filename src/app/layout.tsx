@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import "./globals.css"
 
 // Police du projet : une seule sans-serif, exposée en `--font-sans` sur <html>. Elle remplace
@@ -40,7 +41,7 @@ export default function RootLayout({
           >
             Aller au contenu principal
           </a>
-          {children}
+          <TooltipProvider>{children}</TooltipProvider>
           {/* Sans ce Toaster monté à la racine, tout toast.success() est silencieux. */}
           <Toaster position="bottom-right" richColors visibleToasts={3} duration={5000} />
         </ThemeProvider>

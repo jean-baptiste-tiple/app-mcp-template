@@ -23,7 +23,7 @@ export default function RootError({
         <Warning className="h-6 w-6 text-destructive" aria-hidden="true" />
       </div>
       <div>
-        <h2 className="text-lg font-semibold">Une erreur est survenue</h2>
+        <h2 className="text-base font-semibold">Une erreur est survenue</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Réessayez. Si le problème persiste, contactez le support.
         </p>

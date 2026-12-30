@@ -15,6 +15,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { verifierManifeste } from './sync-method.mjs'
+import { reglesDeBaseHorsLayer, surfacesSansHauteurMax } from './check-framework-ui.mjs'
 
 /** Dossier dont dépend un glob : `src/mcp/**` → `src/mcp`, `scripts/smoke-mcp.mjs` → `scripts`. */
 const dossierDuGlob = (g) => {
@@ -88,6 +89,8 @@ export function verifierGlobsVivants({ ROOT, indexSrc, tags, err, warn }) {
 export function verifierInvariants({ ROOT, read, walk, err, warn }) {
   invariantsDeCode({ ROOT, read, walk, err })
   invariantsUi({ ROOT, read, walk, err })
+  reglesDeBaseHorsLayer({ ROOT, read, err })
+  surfacesSansHauteurMax({ ROOT, read, walk, err })
   chaineDApplication({ ROOT, read, err, warn })
   invariantsDependabot({ ROOT, read, err, warn })
   verifierManifeste(ROOT, err)

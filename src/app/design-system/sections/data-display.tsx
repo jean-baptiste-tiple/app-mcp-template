@@ -1,7 +1,7 @@
-import { CreditCard, FileText, TrendUp, Users } from "@phosphor-icons/react/dist/ssr"
+import { CreditCard, FileText, Users } from "@phosphor-icons/react/dist/ssr"
 
 import { Button } from "@/components/ui/button"
-import { StatCard } from "@/components/stat-card"
+import { StatCard, StatGroup } from "@/components/stat-card"
 import {
   Card,
   CardContent,
@@ -10,6 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { COUNTRIES } from "./sample-options"
 import { Section } from "./section"
 
 export function CardsSection() {
@@ -40,7 +42,7 @@ export function CardsSection() {
             <CardDescription>Gérer votre abonnement</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">49€/mois</div>
+            <div className="text-xl font-semibold">49 € par mois</div>
             <p className="text-xs text-muted-foreground">Plan Professionnel</p>
           </CardContent>
           <CardFooter className="flex justify-between">
@@ -57,9 +59,9 @@ export function CardsSection() {
           </CardHeader>
           <CardContent className="space-y-3">
             {[
-              { text: "Nouveau commentaire", time: "2min" },
-              { text: "Déploiement réussi", time: "1h" },
-              { text: "Invitation acceptée", time: "3h" },
+              { text: "Nouveau commentaire", time: "2 min" },
+              { text: "Déploiement réussi", time: "1 h" },
+              { text: "Invitation acceptée", time: "3 h" },
             ].map((n, i) => (
               <div key={i} className="flex items-center justify-between text-sm">
                 <span>{n.text}</span>
@@ -75,28 +77,32 @@ export function CardsSection() {
 
 export function StatCardsSection() {
   return (
-    <Section title="Stat Cards">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <Section title="Chiffres clés">
+      <StatGroup label="Chiffres clés">
         <StatCard
-          label="Utilisateurs"
-          value="2,340"
+          label="Demandes reçues"
+          value="1 284"
           trend={{ value: 12, positive: true }}
-          icon={<Users className="h-4 w-4" aria-hidden="true" />}
-        />
-        <StatCard
-          label="Revenus"
-          value="45,200€"
-          trend={{ value: 8.2, positive: true }}
-          icon={<TrendUp className="h-4 w-4" aria-hidden="true" />}
-        />
-        <StatCard
-          label="Tickets"
-          value="23"
-          trend={{ value: -3, positive: false }}
           icon={<FileText className="h-4 w-4" aria-hidden="true" />}
         />
-        <StatCard label="Conversion" value="3.2%" description="Sur les 30 derniers jours" />
-      </div>
+        <StatCard label="En attente" value="23" description="dont 4 depuis plus de 7 jours" />
+        <StatCard label="Délai moyen" value="2,6 jours" description="3 % de moins sur un an" />
+        <StatCard label="Membres" value="47" icon={<Users className="h-4 w-4" aria-hidden="true" />} />
+      </StatGroup>
+    </Section>
+  )
+}
+
+export function ScrollAreaSection() {
+  return (
+    <Section title="Zone défilante">
+      <ScrollArea className="h-40 max-w-xs rounded-md border">
+        <ul className="px-3 py-2 text-sm leading-6">
+          {COUNTRIES.map(({ value, label }) => (
+            <li key={value}>{label}</li>
+          ))}
+        </ul>
+      </ScrollArea>
     </Section>
   )
 }

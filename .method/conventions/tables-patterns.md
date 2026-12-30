@@ -8,6 +8,25 @@
 `DataTable` est au registry (`src/components/data-table.tsx`). Vérifier ses props avant d'en
 écrire un autre — réimplémenter une table est un défaut HAUTE.
 
+## Largeurs de colonnes
+
+Un tableau sans règle de largeur répartit le vide au hasard : le nom est tronqué à côté d'une date
+trois fois trop large. Chaque colonne déclare son rôle (`Column.width` de `DataTable`) :
+
+- **`fit`** (défaut) : date, montant, état, nombre, personne. Largeur du contenu, sur une ligne, jamais
+  tronquée.
+- **`fill`** : nom ou libellé libre. Prend la place restante, tronquée sur une ligne avec le texte entier
+  en infobulle. Une ou deux par tableau, **au moins une visible à chaque palier**, sauf si les
+  colonnes `fit` y remplissent déjà la largeur.
+- **`hideBelow`** : colonne secondaire absente quand le **tableau** (pas l'écran) est plus étroit que
+  448, 576 ou 896 px. La colonne qui motive le geste ne se masque jamais ; sinon sa valeur passe
+  sous le nom.
+- Nombres et montants à droite, en `tabular-nums`, total aligné dessous (`Column.total`). Un total porte
+  sur les lignes affichées, filtres compris.
+
+**Vérifiable** sur captures à 375, 768 et 1280 : aucune colonne `fit` tronquée ou sur deux lignes,
+hauteur de ligne constante, aucun défilement horizontal.
+
 ## L'état de la table vit dans l'URL
 
 Tri, filtres, page, recherche : tous en query params, jamais en `useState`. Le lien devient
@@ -20,7 +39,7 @@ setParam("sort", "name:asc")
 ```
 
 Corollaire : la table est un **Server Component** qui lit `searchParams` et fetch les données.
-Seuls les contrôles (inputs de filtre, en-têtes cliquables) sont des Client Components.
+Seuls les champs de filtre sont des Client Components ; un en-tête de tri est un lien.
 
 ## Tri
 
@@ -29,11 +48,11 @@ de colonne venu de l'URL et passé à `.order()` laisse énumérer le schéma
 (`api-patterns.md § Search & Filter`).
 
 ```tsx
-// L'en-tête porte l'état de tri pour les lecteurs d'écran
-<th aria-sort={sort === "name:asc" ? "ascending" : sort === "name:desc" ? "descending" : "none"}>
-  <button onClick={() => setParam("sort", nextSort)}>Nom</button>
-</th>
+// `DataTable` rend un lien et pose `aria-sort` ; la page calcule l'URL suivante, filtres conservés
+{ key: "revenue", header: "CA", sort: { href: "?impaye=1&sort=ca:asc", direction: "desc" } }
 ```
+
+Premier clic : le plus grand ou le plus récent d'abord, l'ordre alphabétique pour un nom.
 
 ## Sélection multiple et actions groupées
 

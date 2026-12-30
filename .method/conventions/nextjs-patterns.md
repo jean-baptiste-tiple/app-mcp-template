@@ -39,7 +39,8 @@ export default async function DashboardLayout({
   return (
     <div className="flex min-h-dvh">
       {user ? <Sidebar user={user} /> : null}
-      <main className="flex-1 p-6">{children}</main>
+      {/* Aucune marge ici : `PageContainer` les pose, sinon elles s'ajoutent. */}
+      <main className="min-w-0 flex-1">{children}</main>
     </div>
   )
 }
@@ -122,7 +123,7 @@ export default function ProjectsError({
 }) {
   return (
     <div className="flex flex-col items-center gap-4 py-12">
-      <h2 className="text-lg font-semibold">Une erreur est survenue</h2>
+      <h2 className="text-base font-semibold">Une erreur est survenue</h2>
       <p className="text-muted-foreground">
         Impossible de charger les projets.
       </p>
@@ -143,7 +144,7 @@ import Link from "next/link"
 export default function ProjectNotFound() {
   return (
     <div className="flex flex-col items-center gap-4 py-12">
-      <h2 className="text-lg font-semibold">Projet introuvable</h2>
+      <h2 className="text-base font-semibold">Projet introuvable</h2>
       <Link href="/projects" className="text-primary underline">
         Retour aux projets
       </Link>

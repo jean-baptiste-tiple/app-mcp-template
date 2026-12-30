@@ -30,7 +30,7 @@ function ConsentMessage({ text }: { text: string }) {
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle className="text-xl font-bold">Autoriser un assistant</CardTitle>
+        <CardTitle className="text-xl font-semibold tracking-tight">Autoriser un assistant</CardTitle>
         <CardDescription role="alert">{text}</CardDescription>
       </CardHeader>
     </Card>
@@ -71,7 +71,7 @@ export default async function OAuthConsentPage({
   return (
     <Card className="w-full">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-xl font-bold">Autoriser {data.client.name || "cet assistant"}</CardTitle>
+        <CardTitle className="text-xl font-semibold tracking-tight">Autoriser {data.client.name || "cet assistant"}</CardTitle>
         <CardDescription>
           {data.client.name || "Cet assistant"} demande l&apos;accès à votre compte {data.user.email}.
         </CardDescription>

@@ -141,6 +141,87 @@ describe("verifierInvariants — invariants UI", () => {
   })
 })
 
+describe("verifierInvariants — règles de base hors @layer dans globals.css", () => {
+  const CSS = "src/app/globals.css"
+  const cssErrors = (css: string) => allErrorsFor({ [CSS]: css }).filter((m) => m.startsWith(`${CSS}:`))
+
+  it("should fail on an unlayered universal rule, which beats every border utility", () => {
+    const errors = cssErrors("/* base */\n* {\n  border-color: var(--border);\n}\n")
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain(`${CSS}:2`)
+    expect(errors[0]).toContain("@layer base")
+  })
+
+  it("should fail on an unlayered element or attribute selector inside a list", () => {
+    expect(cssErrors('.foo,\nbutton,\n[role="tab"] {\n  cursor: pointer;\n}\n')).toHaveLength(1)
+  })
+
+  it("should fail on an unlayered rule nested in a media query", () => {
+    const errors = cssErrors("@media print {\n  a { color: black; }\n  .foo { color: black; }\n}\n")
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain(`${CSS}:2`)
+  })
+
+  it("should pass when the same rules are inside @layer base", () => {
+    const rules = "* {\n    border-color: var(--border);\n  }\n  body {\n    color: red;\n  }"
+    expect(cssErrors(`@layer base {\n  ${rules}\n}\n`)).toEqual([])
+  })
+
+  it("should pass on tokens, themes, at-rules and custom properties only", () => {
+    const css = [
+      '@import "tailwindcss";',
+      "@theme inline {\n  @keyframes a {\n    from { height: 0; }\n  }\n}",
+      ":root {\n  --a: 1;\n}",
+      ".dark {\n  --a: 2;\n}",
+      "html {\n  --b: 3;\n}",
+    ].join("\n")
+    expect(cssErrors(css)).toEqual([])
+  })
+})
+
+describe("verifierInvariants — surfaces flottantes sans hauteur maximale", () => {
+  const UI = "src/components/ui/surface.tsx"
+  const surfaceErrors = (code: string) =>
+    allErrorsFor({ [UI]: code }).filter((message) => message.startsWith(`${UI}:`))
+  const content = (primitive: string, classes: string) =>
+    `<${primitive}\n  className={cn("${classes}", className)}\n  {...props}\n/>\n`
+
+  it("should fail on the Shadcn dialog, menu and submenu templates", () => {
+    for (const primitive of [
+      "DialogPrimitive.Content",
+      "DropdownMenuPrimitive.Content",
+      "DropdownMenuPrimitive.SubContent",
+    ]) {
+      const errors = surfaceErrors(content(primitive, "z-50 overflow-hidden p-1"))
+      expect(errors).toHaveLength(1)
+      expect(errors[0]).toContain("ui-patterns.md § Surfaces flottantes")
+    }
+  })
+
+  it("should fail when the height is bounded but nothing scrolls", () => {
+    expect(surfaceErrors(content("PopoverPrimitive.Content", "max-h-96 overflow-hidden"))).toHaveLength(1)
+  })
+
+  it("should pass when the surface is bounded and scrolls, itself or through its viewport", () => {
+    expect(surfaceErrors(content("DialogPrimitive.Content", "max-h-96 overflow-y-auto"))).toEqual([])
+    expect(
+      surfaceErrors(`${content("SelectPrimitive.Content", "max-h-96")}<SelectPrimitive.Viewport />`)
+    ).toEqual([])
+  })
+
+  it("should read the classes held by a cva of the same file", () => {
+    const sheet = (classes: string) =>
+      `const sheetVariants = cva(\n  "${classes}"\n)\n<SheetPrimitive.Content\n  className={cn(sheetVariants({ side }), className)}\n>\n`
+    expect(surfaceErrors(sheet("max-h-dvh overflow-y-auto"))).toEqual([])
+    expect(surfaceErrors(sheet("fixed"))).toHaveLength(1)
+  })
+
+  it("should ignore contents that stay in the page flow, and tooltips", () => {
+    expect(surfaceErrors(content("TabsPrimitive.Content", "mt-2"))).toEqual([])
+    expect(surfaceErrors(content("TooltipPrimitive.Content", "z-50"))).toEqual([])
+  })
+})
+
 describe("verifierInvariants — pins et Dependabot", () => {
   const MAJORS = '      - dependency-name: "*"\n        update-types: ["version-update:semver-major"]'
 

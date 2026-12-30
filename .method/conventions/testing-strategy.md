@@ -59,8 +59,10 @@ vi.mock("@/lib/supabase/server", () => ({
   menu mobile cassé ou un contraste sombre insuffisant échoue sans test dédié.
 - **Smoke UI :** `smoke.spec.ts` vérifie l'absence de débordement horizontal à 375 px et
   l'absence de violation axe `serious`/`critical` (`@axe-core/playwright`, tags `wcag2a`,
-  `wcag2aa`, `wcag22aa`) sur `/`. Une route nouvelle du parcours principal s'ajoute aux deux
-  listes (`ui-patterns.md § Preuve visuelle`).
+  `wcag2aa`, `wcag22aa`) sur `/` et les écrans de référence. Une route nouvelle du parcours
+  principal s'ajoute aux deux listes (`ui-patterns.md § Preuve visuelle`).
+- **Surfaces flottantes :** `overlays.spec.ts` ouvre chaque surface de `/design-system` avec un
+  contenu long, sur un écran bas : une surface nouvelle s'ajoute au catalogue et à sa liste.
 
 ## Non-régression
 

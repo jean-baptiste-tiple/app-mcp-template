@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils/cn"
 
 interface StatCardProps extends React.HTMLAttributes<HTMLDivElement> {
   label: string
-  value: string | number
+  value: React.ReactNode
   description?: string
   icon?: React.ReactNode
   trend?: { value: number; positive: boolean }
@@ -18,19 +18,13 @@ export function StatCard({
   ...props
 }: StatCardProps) {
   return (
-    <div
-      className={cn(
-        "rounded-lg border bg-card p-6 text-card-foreground shadow-sm",
-        className
-      )}
-      {...props}
-    >
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-muted-foreground">{label}</p>
+    <div className={cn("rounded-md border bg-card px-3 py-2 text-card-foreground", className)} {...props}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">{label}</p>
         {icon && <div className="text-muted-foreground">{icon}</div>}
       </div>
-      <div className="mt-2 flex items-baseline gap-2">
-        <p className="text-2xl font-bold">{value}</p>
+      <div className="flex items-baseline gap-2">
+        <p className="text-xl font-semibold tabular-nums">{value}</p>
         {trend && (
           <span
             className={cn(
@@ -43,9 +37,26 @@ export function StatCard({
           </span>
         )}
       </div>
-      {description && (
-        <p className="mt-1 text-xs text-muted-foreground">{description}</p>
-      )}
+      {description && <p className="text-xs text-muted-foreground">{description}</p>}
+    </div>
+  )
+}
+
+interface StatGroupProps {
+  /** Nom de la bande pour les lecteurs d'écran : elle n'a pas de titre visible. */
+  label: string
+  /** Quatre `StatCard` : deux par ligne, puis quatre dès 672 px de large. */
+  children: React.ReactNode
+}
+
+/** Chiffres clés en une seule bande bordée, au lieu d'une card par chiffre. */
+export function StatGroup({ label, children }: StatGroupProps) {
+  return (
+    <div role="group" aria-label={label} className="@container">
+      {/* Le filet entre les cases est le fond du conteneur, vu à travers `gap-px`. */}
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border @2xl:grid-cols-4 [&>*]:rounded-none [&>*]:border-0 [&>*]:bg-background">
+        {children}
+      </div>
     </div>
   )
 }

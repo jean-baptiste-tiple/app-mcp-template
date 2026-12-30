@@ -47,20 +47,15 @@ export function TypographySection() {
     <Section title="Typographie">
       <div className="space-y-3">
         {/* Spécimens en <p> : la page a déjà son h1 (un seul h1 par page, seo-patterns). */}
-        <p className="text-4xl font-bold tracking-tight">Heading 1 : Bold</p>
-        <p className="text-3xl font-semibold tracking-tight">Heading 2 : Semibold</p>
-        <p className="text-2xl font-semibold tracking-tight">Heading 3 : Semibold</p>
-        <p className="text-xl font-medium">Heading 4 : Medium</p>
-        <p className="text-base leading-7">
-          Body text : Regular, police du projet (variable --font-sans, Inter par défaut). Le thème
-          neutre fournit des tokens cohérents pour couleurs, spacing et radius ; la marque se
-          pose dans le bloc « THÈME PROJET » de globals.css.
-        </p>
+        <p className="text-xl font-semibold tracking-tight">H1 : titre de page</p>
+        <p className="text-base font-semibold">H2 : section</p>
+        <p className="text-sm font-semibold">H3 : sous-section</p>
+        <p className="text-sm">Corps : texte, champs et cellules de tableau.</p>
         <p className="text-sm text-muted-foreground">
-          Texte secondaire : Small, muted. Utilisé pour les descriptions et les labels.
+          Texte secondaire.
         </p>
         <p className="text-xs text-muted-foreground">
-          Caption : Extra small, muted. Métadonnées, timestamps.
+          Légende : métadonnées, en-têtes de colonnes, aide de champ.
         </p>
       </div>
     </Section>

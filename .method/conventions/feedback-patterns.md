@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr">
       <body>
         {children}
-        <Toaster position="bottom-right" richColors />
+        <Toaster position="bottom-right" richColors visibleToasts={3} duration={5000} />
       </body>
     </html>
   )
@@ -60,6 +60,8 @@ toast.loading("Envoi en cours...")     // Spinner
 - **Durée :** 5 secondes par défaut, 8 secondes pour les erreurs
 - **Position :** `bottom-right` (standard)
 - **Max visible :** 3 toasts empilés
+- **Couleurs :** fond et texte du thème, seule l'icône est colorée (`sonner.tsx`) : ne pas repasser par
+  les couleurs de `richColors`, hors tokens
 - **Pas de toast pour les validations de formulaire** → inline errors
 
 ## Dialogs de confirmation
@@ -109,6 +111,8 @@ export function DeleteProjectDialog({
 - **Bouton destructif à droite**, annuler à gauche
 - **Escape** et clic en dehors = annuler
 - **Focus trap** : le focus reste dans le dialog (géré par Shadcn/Radix)
+- **Contenu long** (liste de ce qui sera supprimé) : `DialogBody`, titre et boutons restent à l'écran
+  (`ui-patterns.md § Surfaces flottantes`)
 
 ## Empty States
 

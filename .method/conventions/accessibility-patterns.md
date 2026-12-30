@@ -163,7 +163,7 @@ maison divergera de celui des 34 composants existants.
 ```tsx
 // Shadcn/Radix gère automatiquement :
 // - Focus trap (Tab reste dans la modal)
-// - Focus restore (retour au trigger à la fermeture)
+// - Focus restore (retour au trigger ; ouvert par état ou depuis un menu : `useReturnFocus`)
 // - Escape pour fermer
 ```
 

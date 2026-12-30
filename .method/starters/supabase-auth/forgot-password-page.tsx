@@ -47,7 +47,7 @@ export default function ForgotPasswordPage() {
   return (
     <Card className="w-full">
       <CardHeader className="space-y-1 text-center">
-        <CardTitle className="text-2xl font-bold">
+        <CardTitle className="text-xl font-semibold tracking-tight">
           Mot de passe oublié
         </CardTitle>
         <CardDescription>

@@ -17,9 +17,9 @@ export default function ConnectPage() {
       heading="Connecter l'assistant"
       description="Utilisez l'app depuis Claude ou ChatGPT : ajoutez son serveur MCP comme connecteur."
     >
-      <div className="max-w-2xl space-y-8">
+      <div className="max-w-2xl space-y-(--density-section)">
         <section aria-labelledby="connect-url" className="space-y-2">
-          <h2 id="connect-url" className="text-lg font-semibold">
+          <h2 id="connect-url" className="text-base font-semibold">
             URL du serveur
           </h2>
           <div className="flex items-center gap-2 rounded-md border bg-muted px-3 py-2">
@@ -29,7 +29,7 @@ export default function ConnectPage() {
         </section>
 
         <section aria-labelledby="connect-hosts" className="space-y-3">
-          <h2 id="connect-hosts" className="text-lg font-semibold">
+          <h2 id="connect-hosts" className="text-base font-semibold">
             Ajouter le connecteur
           </h2>
           <ol className="list-decimal space-y-3 pl-5 text-sm">

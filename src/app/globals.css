@@ -95,6 +95,12 @@
   --ring: var(--primary);
   --sidebar-ring: oklch(0.556 0 0);
   --radius: 0.625rem;
+  /* Densité et largeur (déclarées une fois, comme --radius) : hauteur de ligne (DataTable, dès
+     768 px), espace entre sections, largeur de page (PageContainer). Compacte par défaut ;
+     aérée = 0.625rem et 2.5rem. */
+  --density-row: 0.375rem;
+  --density-section: 1.5rem;
+  --page-width: 80rem;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -200,36 +206,40 @@
   --sidebar-border: oklch(1 0 0 / 10%);
 }
 
-/* ── Base ── */
-* {
-  border-color: var(--border);
-}
+/* ── Base ──
+   Dans `@layer base`, jamais à nu : hors layer, ces règles battent tous les utilitaires
+   (`border-input`, `border-destructive`, `cursor-not-allowed`…). Contrôlé par check:framework. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-feature-settings: "rlig" 1, "calt" 1;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-/* ── Cursor pointer on interactive elements ── */
-button,
-[role="button"],
-[role="tab"],
-[role="checkbox"],
-[role="radio"],
-[role="switch"],
-[role="menuitem"],
-[role="menuitemcheckbox"],
-[role="menuitemradio"],
-[role="option"],
-[role="combobox"],
-select,
-summary,
-a[href],
-label[for] {
-  cursor: pointer;
+  /* ── Cursor pointer on interactive elements ── */
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="switch"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="option"],
+  [role="combobox"],
+  select,
+  summary,
+  a[href],
+  label[for] {
+    cursor: pointer;
+  }
 }
 
 /* ── Focus ring utility ── */

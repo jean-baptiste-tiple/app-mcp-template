@@ -4,11 +4,10 @@ import { EmptyState } from "@/components/empty-state"
 
 export default function DashboardPage() {
   return (
-    <PageContainer heading="Dashboard" description="Bienvenue sur votre espace.">
+    <PageContainer heading="Dashboard">
       <EmptyState
         icon={<SquaresFour className="h-6 w-6" />}
         heading="Prêt à démarrer"
-        description="Ce dashboard sera personnalisé selon votre projet."
       />
     </PageContainer>
   )

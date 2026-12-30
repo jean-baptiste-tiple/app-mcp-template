@@ -24,14 +24,15 @@
 ## Direction
 
 > Remplie par `/plan` (artefact « design ») ou à la story de setup. Tant qu'elle est vide, la
-> direction est celle du thème neutre : densité standard, ton fonctionnel, aucun écart aux
-> interdits de `ui-patterns.md § Signatures IA`. C'est ce que lit un sous-agent avant de
+> direction est celle du thème neutre : densité compacte (lignes de tableau de 33 px, 14 lignes et
+> leur total sans défiler à 1280 × 800, aucune phrase sous un titre), ton fonctionnel, aucun écart
+> aux interdits de `ui-patterns.md § Signatures IA`. C'est ce que lit un sous-agent avant de
 > dessiner un écran, et ce qui autorise ou non un écart à la convention `ui`.
 
 | Champ | Valeur |
 |-------|--------|
 | **Audience** | _qui utilise l'app, dans quel contexte (bureau, terrain, mobile en déplacement)_ |
-| **Densité** | _aérée / standard / dense : combien d'informations par écran, avec un exemple_ |
+| **Densité** | _compacte (défaut) / aérée : combien d'informations par écran, avec un exemple ; se règle dans le bloc « THÈME PROJET »_ |
 | **Ton** | _trois mots au plus (sobre, chaleureux, technique…) et une référence réelle_ |
 | **Références** | _produits ou écrans que l'équipe cite comme modèle, avec ce qu'on en garde_ |
 | **Interdits du projet** | _ce qui ne doit jamais apparaître ici, au-delà de la convention_ |
@@ -44,12 +45,24 @@ Chaque type d'écran a un pattern et un comportement mobile décidé une fois. L
 `design` (ou, en Micro, la lecture de design, `ui-patterns.md § Lecture de design`) nomme le
 type ; le code suit le pattern.
 
+Les quatre premiers types ont un **écran de référence** complet dans `/design-system` : on en part,
+on ne recompose pas l'écran depuis les composants. Ils sont neutres : tokens du thème seuls, aucun
+mot de métier dans les composants partagés, l'exemple (clients et factures) tenu dans
+`src/app/(dashboard)/design-system/sample-data.ts` et les libellés des pages.
+
+| Écran | Se garde | Se remplace |
+|-------|----------|-------------|
+| Liste | recherche et filtres sur une ligne, une colonne `fill`, le reste `fit`, totaux des lignes filtrées, « Réinitialiser » seulement sans résultat | l'objet, les colonnes, les filtres, les paliers `hideBelow` |
+| Fiche | retour, titre et actions sur une ligne, chiffres en bande, listes à gauche, données de l'objet à droite | les chiffres, les listes, les blocs de droite, les gestes |
+| Formulaire | une rangée par groupe, chaque champ à la largeur de sa donnée, erreur d'une ligne sous le champ | les sections, les champs, le schéma Zod, l'action |
+| Tableau de bord | ce qui demande un geste en premier, les chiffres ensuite, une seule série par graphique | les tâches, les chiffres, la série |
+
 | Type | Desktop (≥ md) | Mobile (< md) | Composants |
 |------|----------------|---------------|------------|
-| **Liste** | `PageContainer` + barre de filtres + `DataTable` | filtres dans un `Sheet`, table en scroll horizontal avec colonnes prioritaires ou liste de cards (décision écrite) | `DataTable`, `EmptyState`, `Sheet` |
-| **Fiche** | en-tête (titre, statut, actions) + colonnes contenu / métadonnées | colonnes empilées, actions dans un menu `…` ou une barre basse | `Card` seulement pour les métadonnées, `Badge`, `DropdownMenu` |
-| **Formulaire** | une colonne `max-w-2xl`, sections séparées par `Separator`, bouton principal en bas à droite | même colonne pleine largeur, bouton principal pleine largeur, visible sans scroll sur un formulaire court | `Form`, `Input`, `Select`, `Alert` pour l'erreur globale |
-| **Dashboard** | grille `sm:grid-cols-2 lg:grid-cols-4` de `StatCard`, puis sections | une colonne, `StatCard` deux par ligne dès `sm` | `StatCard`, `EmptyState` |
+| **Liste** (`/design-system/liste`) | `PageContainer` + barre de filtres + `DataTable` ; au-delà de 50 lignes, pagination sous le tableau, à droite | recherche pleine largeur, puis les filtres sur une rangée ; colonnes secondaires masquées (`hideBelow`), jamais de défilement horizontal. Plus de trois filtres : `Sheet` | `DataTable`, `EmptyState`, `Select`, `Toggle` |
+| **Fiche** (`/design-system/fiche`) | retour, titre et deux actions au plus, bande de chiffres, puis contenu et colonne de 320 px, sans card | une colonne, dans l'ordre d'usage : actions sous le titre, chiffres deux par deux, données de l'objet avant l'historique | `PageSection`, `StatGroup`, `DataTable`, `AlertDialog` |
+| **Formulaire** (`/design-system/formulaire`) | une colonne `max-w-2xl`, sections par `PageSection`, champs à la largeur de leur donnée, bouton principal en bas à droite | une colonne, les champs courts qui vont ensemble restent sur une rangée (code postal, ville), bouton pleine largeur | `Form`, `Input`, `Select`, `Alert` pour l'erreur globale |
+| **Tableau de bord** (`/design-system/tableau-de-bord`) | ce qui demande un geste, puis la bande de chiffres, puis un graphique | une colonne, chiffres deux par deux ; retard et tâche passent sous le nom | `DataTable`, `StatGroup`, `PageSection` |
 | **Réglages** | navigation secondaire à gauche + contenu | navigation en `Tabs` ou en liste de liens, puis contenu | `Tabs`, `Form` |
 | **Assistant multi-étapes** | indicateur d'étapes en haut, une étape par écran, « Précédent / Suivant » | indicateur réduit à « Étape 2 sur 4 », boutons pleine largeur | `Progress`, `Form` |
 | **Marketing** | voir `ui-patterns.md § Pages marketing` | hero dans le premier viewport | hors design system applicatif |
@@ -60,7 +73,7 @@ type ; le code suit le pattern.
 
 Dans `src/app/globals.css`, le bloc balisé **« THÈME PROJET — à personnaliser à la story de
 setup »** en tête de `:root` (thème clair) **et** de `.dark` (thème sombre). C'est le seul endroit
-où vit la marque :
+où vivent la marque et la densité :
 
 | Token | Rôle |
 |-------|------|
@@ -69,6 +82,9 @@ où vit la marque :
 | `--primary-dark` | **Texte d'accent** (liens, spinner, radio) — voir la règle de contraste |
 | `--ring`, `--sidebar-ring` | Anneau de focus (souvent = primary une fois la marque posée) |
 | `--radius` | Arrondi de base (clair uniquement : il ne dépend pas du thème) |
+| `--density-row` | Marge haute et basse d'une ligne de `DataTable`, dès 768 px (clair uniquement). Compacte 0.375rem, aérée 0.625rem ; en dessous de 768 px, 44 px de cible tactile dans tous les cas |
+| `--density-section` | Espace entre deux sections d'une page (clair uniquement). Compacte 1.5rem, aérée 2.5rem |
+| `--page-width` | Largeur maximale d'une page, lue par `PageContainer` (clair uniquement) |
 | `--chart-1` … `--chart-5` | Palette des graphiques |
 
 Le reste — neutres, `destructive`, `success`, `warning`, `sidebar` — est commun à tous les projets
@@ -181,14 +197,18 @@ marque dans le bloc « THÈME PROJET ».
 
 | Style | Classes Tailwind | Usage |
 |-------|------------------|-------|
-| H1 | `text-2xl font-bold tracking-tight` | Titre de page (rendu par `PageContainer`) |
-| H2 | `text-3xl font-semibold tracking-tight` | Sections |
-| H3 | `text-2xl font-semibold tracking-tight` | Sous-sections |
-| H4 | `text-xl font-medium` | Sous-titres |
-| Body | `text-base leading-7` | Corps de texte |
-| Small | `text-sm text-muted-foreground` | Descriptions, labels |
-| Caption | `text-xs text-muted-foreground` | Métadonnées, timestamps |
+| H1 | `text-xl font-semibold tracking-tight` | Titre de page (rendu par `PageContainer`) |
+| H2 | `text-base font-semibold` | Sections |
+| H3 | `text-sm font-semibold` | Sous-sections |
+| Body | `text-sm` | Corps de texte, champs, cellules |
+| Small | `text-sm text-muted-foreground` | Texte secondaire |
+| Caption | `text-xs text-muted-foreground` | Métadonnées, en-têtes de colonnes, aide de champ |
+| Chiffre clé | `text-xl font-semibold` | Valeur d'un `StatCard` |
+| Titre d'overlay | `text-base font-semibold` | `Dialog`, `AlertDialog`, `Sheet` |
 | Font | `--font-sans` (`next/font`, Inter par défaut) | Tout le texte |
+
+Un niveau n'est jamais plus gros que le niveau au-dessus. La hiérarchie se fait d'abord par la
+graisse et la couleur : du H1 au corps, l'écart est de 6 px.
 
 ### Spacing
 
@@ -246,17 +266,17 @@ Tous installés dans `src/components/ui/`. Style **new-york**.
 ### Formulaires
 | Composant | Fichier | Notes |
 |-----------|---------|-------|
-| Button | `button.tsx` | 6 variants (default, secondary, destructive, outline, ghost, link), 4 sizes — `link` en `text-primary-dark` |
-| Input | `input.tsx` | Focus ring `--ring` |
-| Textarea | `textarea.tsx` | Multi-lignes |
-| Select | `select.tsx` | Radix Select complet |
+| Button | `button.tsx` | 6 variants (default, secondary, destructive, outline, ghost, link), 4 sizes — `link` en `text-primary-dark` ; 44 px sous `md`, 36 px au-dessus (32 px pour `sm`) |
+| Input | `input.tsx` | Focus ring `--ring`, bordure `destructive` si `aria-invalid` ; 44 px et `text-base` sous `md` (iOS zoome sous 16 px) |
+| Textarea | `textarea.tsx` | Multi-lignes, mêmes états que `Input` |
+| Select | `select.tsx` | Radix Select complet, mêmes hauteurs et états que `Input` |
 | Checkbox | `checkbox.tsx` | Radix Checkbox |
 | Switch | `switch.tsx` | Radix Switch |
 | RadioGroup | `radio-group.tsx` | Radix RadioGroup — bordure et point en `primary-dark` |
 | Label | `label.tsx` | Radix Label |
 | Form | `form.tsx` | Intégration react-hook-form |
-| Slider | `slider.tsx` | Range input stylisé |
-| Calendar | `calendar.tsx` | react-day-picker 10, gabarit Shadcn réinstallé par la CLI ; locale française par défaut (semaine au lundi, « janvier 2026 »), seule personnalisation ; visible dans `/design-system` |
+| Slider | `slider.tsx` | Curseur natif aux couleurs du thème |
+| Calendar | `calendar.tsx` | react-day-picker 10, gabarit Shadcn réinstallé par la CLI ; locale française par défaut (semaine au lundi, « janvier 2026 ») et taille propre de ses boutons ; visible par `DatePicker` dans `/design-system` |
 
 ### Layout & Navigation
 | Composant | Fichier | Notes |
@@ -279,15 +299,19 @@ Tous installés dans `src/components/ui/`. Style **new-york**.
 | Sonner | `sonner.tsx` | Toast notifications (thème-aware) |
 
 ### Overlays
+
+Règles : `ui-patterns.md § Surfaces flottantes`. Chaque surface s'ouvre en « Court » et en « Long »
+dans `/design-system`.
+
 | Composant | Fichier | Notes |
 |-----------|---------|-------|
-| Dialog | `dialog.tsx` | Radix Dialog modal |
-| AlertDialog | `alert-dialog.tsx` | Confirmation destructive |
-| Sheet | `sheet.tsx` | Panneau latéral (4 directions) |
-| DropdownMenu | `dropdown-menu.tsx` | Radix DropdownMenu complet |
-| Popover | `popover.tsx` | Radix Popover |
-| Tooltip | `tooltip.tsx` | Radix Tooltip |
-| Command | `command.tsx` | Palette de commandes (cmdk) |
+| Dialog | `dialog.tsx` | Hauteur maximale ; `DialogBody` pour un contenu long : seul ce bloc défile |
+| AlertDialog | `alert-dialog.tsx` | Confirmation destructive ; liste longue dans `DialogBody` |
+| Sheet | `sheet.tsx` | Panneau latéral (4 directions) ; `SheetBody` pour un contenu long |
+| DropdownMenu | `dropdown-menu.tsx` | Radix DropdownMenu complet, borné à la place disponible, sous-menu compris |
+| Popover | `popover.tsx` | Radix Popover, borné à la place disponible |
+| Tooltip | `tooltip.tsx` | Radix Tooltip, 320 px au plus ; jamais une information nécessaire |
+| Command | `command.tsx` | Palette de commandes (cmdk), recherche sans accents |
 
 ### Data Display
 | Composant | Fichier | Notes |
@@ -312,10 +336,14 @@ Dans `src/components/` (hors `ui/`) — détail des props dans
 |-----------|---------|-------|-------|
 | ThemeProvider | `theme-provider.tsx` | children, attribute, defaultTheme | Provider next-themes |
 | ThemeToggle | `theme-toggle.tsx` | — | Bouton toggle light/dark (Phosphor) |
-| PageContainer | `page-container.tsx` | heading?, description?, children | Wrapper de page avec max-width |
+| PageContainer | `page-container.tsx` | heading?, description?, back?, actions?, children | Page : retour, titre `h1`, actions à droite, marges et largeur `--page-width` |
+| PageSection | `page-section.tsx` | heading, action?, children | Section : titre `h2`, geste à droite, sans card |
 | EmptyState | `empty-state.tsx` | icon?, heading, description?, action?, headingLevel? | État vide (listes, tables) ; titre `h2` par défaut, `headingLevel={3}` sous une section |
-| StatCard | `stat-card.tsx` | label, value, description?, icon?, trend? | KPI dashboard |
-| DataTable | `data-table.tsx` | columns, data, emptyMessage? | Table de données générique |
+| StatCard, StatGroup | `stat-card.tsx` | label, value, description?, icon?, trend? ; StatGroup : label, children | Chiffre clé ; `StatGroup` les réunit en une bande de quatre |
+| DataTable | `data-table.tsx` | columns, data, emptyMessage?, rowHref? | Table : colonnes `fit` / `fill`, masquage par palier, tri par lien, totaux |
+| Combobox | `combobox.tsx` | options, placeholder, value, onValueChange, multiple? | Liste avec recherche, dès 8 choix ; `multiple` : tags dans le champ |
+| DatePicker | `date-picker.tsx` | value (ISO), onValueChange | Date au clavier ou au calendrier |
+| Tag | `tag.tsx` | label, onRemove? | Classement posé par l'utilisateur ; un état est un `Badge` |
 | CopyButton | `copy-button.tsx` | value, label?, size?, variant? | Copie presse-papiers + feedback 2 s, annoncé aux lecteurs d'écran |
 | AppLogo | `logo.tsx` | size? | Logo placeholder aux tokens `primary`, décoratif |
 | SidebarNav | `sidebar-nav.tsx` | onNavigate? (items : `nav-items.ts`) | Liens du sidebar et du menu mobile, item actif `aria-current` |
@@ -359,16 +387,18 @@ Dans `src/components/` (hors `ui/`) — détail des props dans
 
 ### Page standard
 ```tsx
-<PageContainer heading="Titre" description="Description">
-  {/* contenu */}
+<PageContainer heading="Titre" back={{ href: "/liste", label: "Liste" }} actions={<Button>Créer</Button>}>
+  <div className="space-y-(--density-section)">
+    <PageSection heading="Section">{/* contenu */}</PageSection>
+  </div>
 </PageContainer>
 ```
 
-### Dashboard avec stats
+### Chiffres clés
 ```tsx
-<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <StatCard label="..." value="..." trend={{...}} icon={...} />
-</div>
+<StatGroup label="Chiffres clés">
+  <StatCard label="..." value="..." description="..." />
+</StatGroup>
 ```
 
 ### Liste avec empty state

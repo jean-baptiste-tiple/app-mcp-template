@@ -8,7 +8,7 @@ const Slider = React.forwardRef<
   <input
     type="range"
     className={cn(
-      "w-full h-2 rounded-full appearance-none cursor-pointer bg-secondary accent-primary",
+      "block h-11 w-full cursor-pointer accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:h-5",
       className
     )}
     ref={ref}

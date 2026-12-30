@@ -15,7 +15,7 @@ Utiliser l'API **`Intl`** native pour le formatage. Pas besoin de lib externe po
 
 ### Formatage (affichage)
 ```typescript
-// lib/utils/format-date.ts
+// lib/utils/format.ts (dates, nombres, devises)
 
 export function formatDate(date: string | Date, locale = "fr-FR"): string {
   return new Intl.DateTimeFormat(locale, {
@@ -55,6 +55,10 @@ export function formatRelativeTime(date: string | Date): string {
   return formatDate(date)
 }
 ```
+
+**Date sans heure** (`date` PostgreSQL, « 2026-12-02 ») : `timeZone: "UTC"` au formatage. Elle est lue
+comme minuit UTC, un fuseau négatif afficherait sinon la veille. En colonne de tableau, format court
+(`dateStyle: "short"`) : largeur constante.
 
 ### Avec date-fns (manipulations)
 ```typescript
@@ -107,6 +111,9 @@ export function formatCurrency(
 ```
 
 **Règle :** Stocker les montants en **centimes** (integer) en base de données. Jamais de float pour l'argent.
+
+Affichage : centimes sur une facture ou une somme à réclamer, euros entiers
+(`maximumFractionDigits: 0`) sur un cumul ou une colonne de liste.
 
 ### Schema Zod pour les montants
 ```typescript

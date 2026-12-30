@@ -19,42 +19,48 @@
 ## URL State (recommandé pour les filtres)
 
 ```tsx
+// src/hooks/use-query-params.ts
 "use client"
-import { useRouter, useSearchParams, usePathname } from "next/navigation"
-import { useCallback, useTransition } from "react"
 
+import { startTransition, useOptimistic } from "react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+
+/** Filtres, tri et recherche dans l'URL (state-management, § URL State). Le composant appelant est
+ * rendu sous un `<Suspense>` : `useSearchParams` bascule sinon toute la page côté client. */
 export function useQueryParams() {
   const router = useRouter()
   const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const [isPending, startTransition] = useTransition()
+  // Avance sur l'URL tant que le serveur n'a pas répondu : les champs réagissent tout de suite, et
+  // un second filtre part du premier au lieu de l'effacer.
+  const [query, setQuery] = useOptimistic(useSearchParams().toString())
+  const params = new URLSearchParams(query)
 
-  const setParam = useCallback(
-    (key: string, value: string | null) => {
-      const params = new URLSearchParams(searchParams.toString())
-      if (value === null) params.delete(key)
-      else params.set(key, value)
+  function setParam(key: string, value: string | null) {
+    const next = new URLSearchParams(query)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    startTransition(() => {
+      setQuery(next.toString())
+      // `replace` : une entrée d'historique par frappe rendrait le bouton retour inutilisable.
+      router.replace(next.size > 0 ? `${pathname}?${next}` : pathname, { scroll: false })
+    })
+  }
 
-      // `replace` et non `push` : un `push` par frappe empile une entrée d'historique par
-      // caractère, et le bouton retour devient inutilisable.
-      // `startTransition` garde l'UI réactive pendant l'aller-retour serveur.
-      startTransition(() => {
-        router.replace(`${pathname}?${params.toString()}`, { scroll: false })
-      })
-    },
-    [router, pathname, searchParams]
-  )
-
-  return { searchParams, setParam, isPending }
+  return { params, setParam }
 }
 ```
+
+**`useOptimistic` sur toute la chaîne, pas champ par champ.** Tant que le serveur n'a pas répondu,
+`useSearchParams()` rend l'ancienne URL : un second filtre calculé dessus efface le premier. Les
+champs lisent `params`, jamais `useSearchParams()` directement.
 
 **`useSearchParams()` force le CSR sur tout ce qui l'englobe.** Le composant qui l'appelle
 doit être rendu sous un `<Suspense>`, sinon le build Next 15 émet
 `missing-suspense-with-csr-bailout` et la page entière bascule côté client.
 
 **Vérifiable :** tout composant appelant `useSearchParams()` est rendu sous un `<Suspense>`.
-Toute écriture d'URL déclenchée par une frappe utilise `replace`, jamais `push`.
+Toute écriture d'URL déclenchée par une frappe utilise `replace`, jamais `push`. Un test enchaîne deux
+filtres avant la réponse du serveur et retrouve les deux dans l'URL.
 
 **Pourquoi l'URL :**
 - Partage par lien (copier l'URL = partager les filtres)

@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { Bell, Trash } from "@phosphor-icons/react"
+import { Bell, Plus, Trash, UploadSimple } from "@phosphor-icons/react"
 
+import { EmptyState } from "@/components/empty-state"
+import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Progress } from "@/components/ui/progress"
@@ -69,6 +71,25 @@ export function FeedbackSection() {
           </div>
         </div>
       </div>
+    </Section>
+  )
+}
+
+export function EmptyStateSection() {
+  return (
+    <Section title="Empty State">
+      <EmptyState
+        icon={<UploadSimple className="h-6 w-6" aria-hidden="true" />}
+        headingLevel={3}
+        heading="Aucun fichier"
+        description="Importez un fichier CSV ou JSON."
+        action={
+          <Button>
+            <Plus aria-hidden="true" />
+            Importer
+          </Button>
+        }
+      />
     </Section>
   )
 }

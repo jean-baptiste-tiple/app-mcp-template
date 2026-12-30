@@ -24,7 +24,8 @@ Avant la première ligne d'un changement visible Micro, écrire **une ligne** da
 > `<famille>`, réutilise `<composants du registry>`, sous `md` : `<comportement>`.
 
 - **Type d'écran** : liste, fiche, formulaire, dashboard, réglages, assistant multi-étapes,
-  page marketing. Chaque type a son pattern dans `docs/design/system.md § Patterns de page`.
+  page marketing. Chaque type a son pattern dans `docs/design/system.md § Patterns de page` ; quand
+  ce tableau donne un écran de référence, on part de son code et on remplace ses données.
 - **Direction** : la densité, le ton et les interdits du projet vivent dans
   `docs/design/system.md § Direction`. Une lecture qui contredit la direction se pose en
   question (`AskUserQuestion`), elle ne se tranche pas en silence.
@@ -110,6 +111,9 @@ La source des tokens est `src/app/globals.css` ; leur documentation `docs/design
   hex, `rgb()`, `hsl()`, `oklch()` ni classe arbitraire `bg-[#…]` dans un `.tsx` *(mécanisé)*.
   Une couleur qui manque est un token à ajouter dans le bloc « THÈME PROJET », pas une valeur
   posée dans le composant.
+- **Une règle CSS de base s'écrit dans `@layer base`** *(mécanisé)* : hors de tout layer, elle bat
+  les utilitaires Tailwind. Un `* { border-color }` nu rendait `border-input` et
+  `border-destructive` sans effet partout.
 - **Pas de `dark:` sur une couleur** *(mécanisé)* : les tokens changent déjà avec le thème.
   Un `dark:bg-…` signale un contournement. `dark:` reste libre pour une transformation
   (`dark:rotate-90`).
@@ -131,25 +135,54 @@ Mobile d'abord : un écran se conçoit à 375 px puis s'élargit.
   largeur fixe porte dans le **même** composant son comportement sous `md` : empilement,
   scroll horizontal, `Sheet`, masquage. « Tailwind gère » n'est pas une déclaration.
 - **Trois largeurs de référence** : 375 (mobile), 768 (tablette, apparition du sidebar),
-  1280 (desktop). Aucun débordement horizontal à 375 : le smoke e2e le vérifie sur `/`.
+  1280 (desktop). Aucun débordement horizontal à 375 : le smoke e2e le vérifie sur `/`, le
+  catalogue et les écrans de référence.
 - **Hauteur de viewport** : `min-h-dvh`, `h-dvh`, jamais `h-screen` *(mécanisé)* : la barre
   d'adresse iOS fait sauter `100vh`.
-- **Tables sous `md`** : décision écrite dans la lecture de design, parmi deux : scroll
-  horizontal dans un conteneur `overflow-x-auto` avec colonnes prioritaires conservées, ou
-  liste de cards. Une table de 6 colonnes compressée à 375 n'est ni l'un ni l'autre.
-- **Cibles tactiles** : 44 × 44 px minimum pour toute cible interactive sur mobile
-  (`size="icon"` des boutons Shadcn = 36 px : ajouter `p-1` ou une zone de hit sur mobile).
-  Espacement ≥ 8 px entre deux cibles adjacentes.
+- **Tables étroites** : les colonnes secondaires se masquent (`hideBelow`, `tables-patterns.md
+  § Largeurs de colonnes`), l'information dont dépend le geste passe sous le nom. Défilement
+  horizontal ou liste de cards : décision écrite dans la lecture de design. Une table de 6 colonnes
+  compressée à 375 n'est rien de tout cela.
+- **Cibles tactiles** : 44 × 44 px minimum pour toute cible interactive sous `md`, espacement
+  ≥ 8 px entre deux cibles adjacentes. Un composant Shadcn réinstallé revient à 36 px : reposer
+  `h-11 md:h-9` (`component-registry.md`).
+- **Largeur du conteneur, pas de l'écran** : un composant dont la composition dépend de la place
+  (table, bande de chiffres, deux colonnes) utilise les container queries (`@container`, `@xl:`). À
+  768 px le sidebar apparaît et le contenu devient plus étroit qu'à 700 : `md:` s'y trompe.
 - **Aucune affordance au hover seul** : une action révélée au survol est aussi visible au
   focus et au tap (bouton toujours rendu sous `md`, ou menu `…`). Révélé ou non, il occupe déjà
   sa place : il apparaît par `opacity`, jamais par ajout au flux, et rien ne bouge au survol
   (captures avec et sans survol superposables).
-- **Overlays** : `Dialog` pour une confirmation courte ; un formulaire ou un contenu long
-  passe en `Sheet` côté `bottom` ou `right` sous `md`, en `Dialog` au-dessus.
+- **Overlays** : `§ Surfaces flottantes`.
 - **Sticky et fixed** : rien de sticky sous `md` hors la barre de navigation ; les éléments
   fixés en bas respectent `env(safe-area-inset-bottom)`.
 - **Texte** : `max-w-prose` ou `max-w-[65ch]` sur les paragraphes ; les titres restent sur
   deux lignes maximum à 375 (raccourcir le texte ou la taille, pas les deux).
+
+## Surfaces flottantes
+
+Dialogue, tiroir, menu, liste, popover : la surface se juge avec un contenu trop long, sur un écran
+bas. Un exemple court paraît toujours juste.
+
+- **Hauteur maximale et défilement dans le composant** *(mécanisé)* : tout `Content` de
+  `src/components/ui/` porte un `max-h-` et défile. Un écran n'a rien à ajouter ; un `shadcn add`
+  retire les deux, les reposer (`component-registry.md`).
+- **Le titre et les boutons ne défilent pas** : un contenu qui peut dépasser l'écran (formulaire,
+  liste) va dans `DialogBody` ou `SheetBody`. Seul ce bloc défile. Du texte sans champ ni bouton y
+  porte `tabIndex={0}`, un `role="group"` et un `aria-label` : sinon il ne défile pas au clavier.
+- **Quelle surface** : `Dialog` pour une saisie ou une lecture brève, `Sheet` à droite pour le détail
+  ou l'historique d'un objet, `AlertDialog` pour l'irréversible (il nomme ce qui disparaît),
+  `Popover` pour un réglage sans bouton d'envoi, `Tooltip` pour le nom d'une icône. Une infobulle ne
+  porte jamais une information nécessaire : elle n'existe pas au doigt.
+- **Choisir une valeur** : 2 ou 3 choix, `ToggleGroup` ; 4 à 7, `Select` ; 8 et plus, `Combobox`, avec
+  recherche. Plusieurs valeurs : `Combobox` `multiple`.
+- **Sous-menu** : 5 entrées courtes au plus ; au-delà, l'entrée ouvre un `Dialog` avec un `Combobox`. À
+  375 px, il ne reste que la moitié de l'écran à côté du menu.
+- **`Badge` ou `Tag`** : un état posé par le système est un `Badge` ; un classement posé par
+  l'utilisateur, plusieurs par objet, est un `Tag`, toujours neutre.
+- **Ouverte depuis un menu** : le dialogue se place hors du menu, qui se démonte à la sélection.
+- **Preuve** : `/design-system` ouvre chaque surface en « Court » et en « Long » ; captures à
+  375 × 600 et 1280 × 500 pour toute surface nouvelle.
 
 ## Composition
 
@@ -165,8 +198,12 @@ Mobile d'abord : un écran se conçoit à 375 px puis s'élargit.
   `text-muted-foreground` avant `text-2xl`. Le muted sert au texte secondaire, jamais à un
   titre : un titre de section est en `text-foreground`, `font-semibold` ou plus, au moins à la
   taille du corps ; pas de sur-titre pâle au-dessus (`§ Signatures IA`).
-- **Densité** : celle de `system.md § Direction`. Un dashboard dense n'enferme pas chaque
-  chiffre dans une card ; une page de réglages aérée ne tasse pas ses sections.
+- **Densité** : celle de `system.md § Direction`, compacte si elle est vide. Compacte se contrôle sur la
+  capture 1280 : lignes de tableau de 36 px au plus, pas de card par chiffre, contenu utile sous
+  le titre dans les 120 premiers pixels.
+- **Chaque largeur vient de son contenu** : une colonne ou un champ court (date, montant, état, code
+  postal) a la largeur de sa donnée, un ou deux éléments par rangée prennent le reste. Sur capture : aucune
+  date, aucun montant ni état tronqué ou sur deux lignes, aucun code postal large comme une adresse.
 - **Espacement** : l'échelle de `system.md § Spacing` (multiples de 4). Rythme vertical
   constant entre sections d'une même page (`gap-6` ou `gap-8`, pas les deux mélangés).
 - **Navigation** : une source, `NAV_ITEMS` ; l'item actif porte `aria-current`.
@@ -229,7 +266,8 @@ qui charge des données, plus deux souvent oubliés :
 - **Aucune promesse que le moteur ne tient pas** : un texte qui décrit un comportement (partage,
   suppression, synchronisation, délai, visibilité) s'écrit après lecture du service ou de la
   policy qui le porte, chemin cité dans le brief.
-- **Moins de texte** : pas d'explication de l'évidence (étapes « comment ça marche », titre
+- **Moins de texte** : aucune phrase sous un titre de page ou de section, sauf si elle apprend ce
+  que l'écran ne montre pas ; pas d'explication de l'évidence (étapes « comment ça marche », titre
   au-dessus d'un champ déjà labellisé, phrase qui répète le bouton) ; au plus une phrase courte
   près du bouton qu'elle éclaire. Seule exception : l'état vide de première utilisation d'un
   écran peut montrer trois étapes au plus et une phrase de définition, parce qu'il n'y a encore
@@ -337,5 +375,6 @@ Une UI se juge en la regardant, pas en lisant ses classes.
 |-------|---------|
 | Tokens seuls, pas de `dark:` couleur, pas d'arbitraire, `dvh`, pas de lucide, pas de tiret | `pnpm check:framework` |
 | Collapse mobile déclaré, 3 largeurs, 2 thèmes | captures `.ui-shots/` citées en review |
+| Surfaces flottantes bornées et défilantes | `pnpm check:framework`, `pnpm test:e2e` (`overlays.spec.ts`) |
 | Débordement à 375, violations axe, contraste des paires réelles | `pnpm test:e2e` |
 | Lecture de design, réutilisation, états, libellés, signatures IA, objet et gestes | citation de ce fichier en review |

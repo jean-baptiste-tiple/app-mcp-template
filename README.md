@@ -84,9 +84,9 @@ Un design system **neutre, à personnaliser par projet**, est inclus :
 
 - **Thème :** palette neutre (oklch) regroupée dans un bloc « THÈME PROJET » de `src/app/globals.css`, dark mode class-based (next-themes), Tailwind v4 CSS-first
 - **36 composants Shadcn/ui** installés (style new-york) dans `src/components/ui/`
-- **Composants métier** : PageContainer, EmptyState, StatCard, DataTable, ThemeToggle, ThemeProvider, AppLogo, SidebarNav, CopyButton
+- **Composants métier** : PageContainer, PageSection, EmptyState, StatCard, StatGroup, DataTable, Combobox, DatePicker, Tag, ThemeToggle, ThemeProvider, AppLogo, SidebarNav, CopyButton
 - **Icônes :** Phosphor (lucide-react réservé aux internes Shadcn)
-- **Preview interactive** : route `/design-system` pour voir tous les composants
+- **Preview interactive** : route `/design-system` : tous les composants, chaque surface flottante avec un contenu long, et quatre écrans complets à copier
 - **Documentation** : `docs/design/system.md` (dont « Personnaliser le thème »)
 
 ## Starters

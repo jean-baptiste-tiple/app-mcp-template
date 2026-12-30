@@ -22,17 +22,17 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex min-h-[300px] flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center",
+        "flex flex-col items-center justify-center rounded-lg border border-dashed px-6 py-10 text-center",
         className
       )}
       {...props}
     >
       {icon && (
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
           {icon}
         </div>
       )}
-      <Heading className="text-lg font-semibold text-foreground">{heading}</Heading>
+      <Heading className="text-base font-semibold text-foreground">{heading}</Heading>
       {description && (
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
       )}

@@ -150,3 +150,9 @@ création facturable ou non réversible, voir `security-patterns.md § Idempoten
 - **Vérifiable :** tout champ a un `<label>` associé (`htmlFor` / `id`) — voir `accessibility-patterns.md`.
 - **Vérifiable :** aucun `useState` par champ quand React Hook Form est déjà là.
 - Les valeurs par défaut sont dans `defaultValues`, pas dans le JSX.
+- `Combobox` et `DatePicker` se placent dans `FormControl`, avec `ref={field.ref}`,
+  `onBlur={field.onBlur}`, `value={field.value}` et `onValueChange={field.onChange}` : sans `ref`,
+  le focus ne va pas au champ en erreur. Une date est une chaîne ISO validée par `z.iso.date()`, jamais un
+  `Date` (`datetime-patterns.md`).
+- Une action peut aussi **rejeter** (réseau coupé) : `try/catch`, `unstable_rethrow(error)` puis
+  `setError("root", …)`. Sans cela, `error.tsx` remplace la page et la saisie est perdue.

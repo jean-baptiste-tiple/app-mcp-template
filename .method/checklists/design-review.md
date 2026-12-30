@@ -64,6 +64,7 @@
 ## Mobile et thèmes
 
 - [ ] À 375 : aucune troncature qui cache une information utile, action primaire atteignable au pouce
+- [ ] Toute surface flottante nouvelle est capturée avec un contenu long, à 375 × 600 et 1280 × 500 : rien hors de l'écran, titre et boutons visibles, dernière ligne atteignable (`ui-patterns.md § Surfaces flottantes`)
 - [ ] En sombre : même hiérarchie qu'en clair (rien ne disparaît, rien ne crie)
 
 ## Conformité au brief

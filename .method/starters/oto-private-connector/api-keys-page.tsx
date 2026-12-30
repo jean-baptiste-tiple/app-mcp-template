@@ -55,14 +55,14 @@ export default async function ApiKeysPage() {
     >
       <div className="max-w-3xl space-y-8">
         <section aria-labelledby="api-keys-new" className="space-y-3">
-          <h2 id="api-keys-new" className="text-lg font-semibold">
+          <h2 id="api-keys-new" className="text-base font-semibold">
             Nouvelle clé
           </h2>
           <ApiKeyCreateForm />
         </section>
 
         <section aria-labelledby="api-keys-list" className="space-y-3">
-          <h2 id="api-keys-list" className="text-lg font-semibold">
+          <h2 id="api-keys-list" className="text-base font-semibold">
             Vos clés
           </h2>
           {keys.error ? (

@@ -50,7 +50,7 @@ export default function SignupPage() {
         <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-lg">
           A
         </div>
-        <CardTitle className="text-2xl font-bold">Créer un compte</CardTitle>
+        <CardTitle className="text-xl font-semibold tracking-tight">Créer un compte</CardTitle>
         <CardDescription>
           Remplissez le formulaire pour créer votre compte
         </CardDescription>

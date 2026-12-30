@@ -31,8 +31,9 @@ export default function DashboardLayout({
           <AppLogo size={26} />
           <span className="font-semibold">Mon App</span>
         </header>
-        {/* Cible du lien d'évitement du root layout : il saute le sidebar. */}
-        <main id="main-content" className="flex-1 p-4 sm:p-6">
+        {/* Cible du lien d'évitement du root layout : il saute le sidebar. Sans marge : `PageContainer`
+            porte seul celles de la page. */}
+        <main id="main-content" className="flex-1">
           {children}
         </main>
       </div>
