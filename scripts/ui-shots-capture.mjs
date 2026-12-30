@@ -185,6 +185,13 @@ async function ouvrirRoute(page, route) {
   if (response && response.status() >= 400) process.stderr.write(`attention : ${route} répond ${response.status()}\n`)
 }
 
+/** Le même geste répété, un par ligne d'un même tableau ou d'une même liste : la première suffit. */
+export function unParLigne(elements) {
+  const lignes = elements.map((el) => el.closest('tr, li, [role="row"], [role="listitem"]'))
+  const conteneurs = lignes.map((l) => l?.closest('table, ul, ol, [role="table"], [role="grid"], [role="list"]'))
+  return conteneurs.every(Boolean) && new Set(conteneurs).size === 1 && new Set(lignes).size === lignes.length
+}
+
 /**
  * Élément visible qui porte ce nom : nom exact d'abord, puis rôle par rôle. Plusieurs candidats au
  * même rang : on refuse, une capture du mauvais tiroir se relirait comme la bonne.
@@ -195,6 +202,10 @@ async function trouver(page, nom, roles) {
       const candidats = page.getByRole(role, { name: nom, exact }).filter({ visible: true })
       const nombre = await candidats.count()
       if (nombre === 1) return candidats
+      if (nombre > 1 && exact && (await candidats.evaluateAll(unParLigne))) {
+        process.stderr.write(`« ${nom} » : présent sur ${nombre} lignes, ouvert sur la première\n`)
+        return candidats.first()
+      }
       if (nombre > 1) throw new Error(`« ${nom} » désigne ${nombre} éléments (${role}) sur ${page.url()}, donner un nom unique`)
     }
   }

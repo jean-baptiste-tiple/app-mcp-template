@@ -53,5 +53,6 @@ tsconfig.tsbuildinfo
 !.claude/hooks/
 !.claude/skills/
 !.claude/agents/
+!.claude/rules/
 # Reçu de vérification : purement local, il atteste que les checks ont tourné sur CE code
 .claude/.verify-receipt.json

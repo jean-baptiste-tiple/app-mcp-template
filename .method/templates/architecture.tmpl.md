@@ -99,7 +99,7 @@ erDiagram
 <!-- Installé par défaut (src/mcp/). Si le produit n'expose AUCUN serveur MCP : écrire "N/A" et
      prévoir son retrait dans la story de setup (src/mcp/README.md).
      Règle de parité : chaque tool = adaptateur fin vers le même service que la Server Action.
-     Patterns : .method/conventions/mcp-patterns.md (tag mcp) -->
+     Patterns : .method/conventions/mcp-patterns.md -->
 
 ### Tools
 | Tool | Input (Zod) | Effet | Widget associé | Parcours |

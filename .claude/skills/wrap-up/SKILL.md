@@ -1,6 +1,6 @@
 ---
 name: wrap-up
-description: "Capturer les apprentissages méta d'une session (nouvelles conventions, ADR, composants du registry). Écrire directement dans .method/conventions/, docs/decisions/ ou CLAUDE.md, puis annoncer chaque écriture : fichier, section, règle en une phrase."
+description: "Capturer les apprentissages méta d'une session (nouvelles conventions, ADR, composants du registry). Écrire directement dans .claude/rules/, docs/decisions/ ou CLAUDE.md, puis annoncer chaque écriture : fichier, section, règle en une phrase."
 when_to_use: "Quand l'utilisateur signale une fin de chantier — 'on a fini', 'c'est bouclé', 'wrap up', 'on termine', 'on récapitule' — OU après la clôture de plusieurs stories/fix dans la même session. NE PAS déclencher : sur une session exploratoire ou de lecture seule (rien n'a été modifié) ; sur une micro-modif (typo, rename) ; si l'utilisateur a déjà refusé la proposition dans la session en cours ; s'il vient de lancer commit-push sans passer par wrap-up — respecter son choix."
 argument-hint: "[scope optionnel]"
 ---
@@ -25,21 +25,20 @@ Ignorer ce qui est déjà évident à la lecture du code ou du changelog.
 
 | Type d'apprentissage | Destination |
 |---|---|
-| Nouvelle règle / invariant technique | `.method/conventions/<fichier>.md` (section Règles) |
+| Nouvelle règle technique | La règle du domaine dans `.claude/rules/` |
 | Décision d'architecture non-triviale | Nouvel ADR dans `docs/decisions/` (`.method/templates/adr.tmpl.md`) |
 | Gotcha / config / commande projet-spécifique | `CLAUDE.md` |
 | Composant / hook / util réutilisable créé | `.method/conventions/component-registry.md` |
-| Nouveau domaine technique récurrent | Nouveau tag : une ligne dans `_index.md` (avec ses **globs**) + le fichier de conventions. Rien d'autre. |
+| Nouveau domaine technique récurrent | Nouveau fichier de `.claude/rules/`, avec ses `paths`. Rien d'autre. |
 | Story / bug découvert en chemin | `docs/stories/` ou `.method/sprint/status.md` |
 
 Règles de sélection :
-- **Une seule occurrence = pas un pattern.** Attendre 2+ avant de promouvoir en convention.
-- **Ne jamais créer de `.claude/skills/<tag>/`** : le routing passe par les globs, et
-  `pnpm check:framework` rejette un skill inconnu. Enrichir le fichier de conventions suffit.
-- Créer un tag implique de renseigner sa colonne **Globs** dans `_index.md`, sinon aucune
-  review ne le chargera jamais. `pnpm check:framework` échoue si c'est oublié.
-- Un fichier de conventions est plafonné à 400 lignes. Si l'ajout le fait déborder, c'est le
-  signal qu'il faut le scinder — ou élaguer une règle devenue fausse plutôt qu'en empiler une.
+- **Une seule occurrence = pas un pattern.** Attendre 2+ avant de promouvoir en règle. Ce seuil vise ce qu'on
+  observe ; une **erreur avérée** s'écrit dès la première fois (`CLAUDE.md § Après une erreur`).
+- Une règle porte ses `paths` en liste YAML entre guillemets. Sans eux, elle se chargerait à chaque session :
+  `pnpm check:framework` le refuse.
+- Une règle fait 250 lignes au plus. Si l'ajout la fait déborder, élaguer une règle devenue fausse ou
+  scinder, plutôt qu'empiler.
 - Préférer **mettre à jour** un fichier existant plutôt qu'en créer un.
 
 ## Phase 2 bis — Ce qui doit DISPARAÎTRE
@@ -58,7 +57,7 @@ périmées vaut mieux qu'une session qui en ajoute 10.
 ## Phase 3 — Écrire
 
 Éditer les fichiers retenus (Edit plutôt que Write). Aucun accord préalable n'est requis, y
-compris dans `.method/conventions/`, `docs/decisions/` et `CLAUDE.md`
+compris dans `.claude/rules/`, `docs/decisions/` et `CLAUDE.md`
 (`CLAUDE.md § Modifications documentaires`, règle 1).
 
 Une règle qui en contredit une existante la **remplace** — ne pas laisser les deux cohabiter.
@@ -92,7 +91,7 @@ permet à l'utilisateur de revenir dessus. Une écriture non annoncée est le se
 ## Règles
 
 1. **Toute écriture est annoncée** — fichier, section, règle en une phrase. L'accord préalable n'est pas requis ; l'annonce, oui
-2. Pas de capture du one-off — 2+ occurrences avant de promouvoir une règle
+2. Pas de capture du one-off — 2+ occurrences avant de promouvoir une règle, sauf erreur avérée
 3. Pas de doublon : si l'info existe déjà dans `.method/` ou `CLAUDE.md`, ne pas la redire
 4. Scope-aware : si un argument est fourni (ex: `wrap-up auth`), limiter la réflexion à ce scope
 5. **Zéro capture vaut mieux qu'un faux positif** qui pollue les conventions

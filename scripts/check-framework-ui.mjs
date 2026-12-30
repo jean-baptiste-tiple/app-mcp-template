@@ -117,10 +117,18 @@ function capturesDeRecette({ ROOT, read, warn }) {
   warn(`${rel} : version sans \`--ouvre\`, à recopier depuis .method/starters/supabase-auth/ui-shots-recette.mjs.`)
 }
 
+/** `eslint.config.mjs` appartient au projet : la synchro n'y ajoute pas l'exclusion des maquettes. */
+function maquettesHorsLint({ ROOT, read, warn }) {
+  const rel = 'eslint.config.mjs'
+  if (!existsSync(join(ROOT, rel)) || read(join(ROOT, rel)).includes('maquettes-temp')) return
+  warn(`${rel} : ajouter "**/maquettes-temp/**" aux \`globalIgnores\`, sinon une maquette en attente fait échouer \`pnpm verify\`.`)
+}
+
 export function verifierDesign(outils) {
   reglesDeBaseHorsLayer(outils)
   surfacesSansHauteurMax(outils)
   maquettesOubliees(outils)
   directionVide(outils)
   capturesDeRecette(outils)
+  maquettesHorsLint(outils)
 }

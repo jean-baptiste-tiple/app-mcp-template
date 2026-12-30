@@ -5,7 +5,7 @@
  * Exit 0 = autorisé, exit 2 = bloqué (stderr renvoyé à Claude).
  *
  * Pourquoi un hook plutôt qu'un skill : le déclenchement d'un skill est un jugement du modèle,
- * donc probabiliste. Acceptable pour charger des conventions, pas pour un gate de push.
+ * donc probabiliste. Acceptable pour choisir une procédure, pas pour un gate de push.
  *
  * Pourquoi Node plutôt que bash : le payload est du JSON, et toute extraction du champ
  * `command` à coups de grep/sed est fausse dans un sens ou dans l'autre — soit elle tronque la

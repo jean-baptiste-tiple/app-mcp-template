@@ -6,7 +6,7 @@
 
   Chaque item est ✅ **ou explicitement déclaré sans objet, avec sa raison**. Un « sans objet »
   assumé est une réponse valide : aucun artefact n'est obligatoire dans cette méthode
-  (CLAUDE.md règle absolue n°6). Ce qui est interdit, c'est de laisser un item non traité.
+  (CLAUDE.md § Échelle du changement). Ce qui est interdit, c'est de laisser un item non traité.
 -->
 
 ## Documents
@@ -36,8 +36,7 @@
 
 ## Conventions
 
-- [ ] `.method/conventions/_index.md` est à jour : chaque tag a un fichier **et des globs qui matchent l'arborescence réelle**
-- [ ] Chaque story 🟢 Ready a son champ **Conventions** renseigné
+- [ ] Les `paths` des règles de `.claude/rules/` suivent l'arborescence réelle
 
 > `pnpm check:framework` n'est **pas** dans ce gate : `/plan` s'interdit toute commande
 > système. Il est exécuté par `pnpm verify`, donc à chaque commit.

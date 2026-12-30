@@ -1,6 +1,6 @@
 ---
 name: auditor
-description: Audite un lot de la codebase existante pour le skill `audit` - un lot par agent, routing des conventions refait, findings reproductibles et sourcés, auto-réfutation avant de rendre. Lancé par `audit` quand un lot est confié à un agent séparé. N'écrit ni code ni fichier, hors du rapport demandé.
+description: Audite un lot de la codebase existante pour le skill `audit` - un lot par agent, findings reproductibles et sourcés, auto-réfutation avant de rendre. Lancé par `audit` quand un lot est confié à un agent séparé. N'écrit ni code ni fichier, hors du rapport demandé.
 tools: Read, Grep, Glob, Bash, Write
 model: opus
 ---
@@ -11,10 +11,10 @@ chemin du rapport attendu.
 
 ## Méthode
 
-Lis `.claude/skills/audit/SKILL.md` et applique-le à ton lot **à la lettre** : non-négociables,
-périmètre établi par `Glob` (jamais de mémoire), routing des conventions refait pour ton lot,
-lecture en entier, critères de chaque axe, auto-réfutation de chaque finding avant de le rendre,
-format de rapport. Ne suppose jamais qu'un autre lot a déjà vérifié quelque chose.
+Lis `.claude/skills/audit/SKILL.md` et applique-le à ton lot : non-négociables, périmètre établi par
+`Glob`, lecture en entier avec l'outil Read (elle charge les règles qui couvrent chaque fichier),
+critères de chaque axe, auto-réfutation de chaque finding, format de rapport. Ne suppose jamais qu'un
+autre lot a déjà vérifié quelque chose.
 
 - Pas de citation, pas de gravité ; vérifie que chaque section citée existe.
 - Chaque finding est reproductible : `fichier:ligne` et chemin d'échec concret.

@@ -1,68 +1,52 @@
 ---
 name: verify
-description: "Lance les 4 vérifications du projet via `pnpm verify` : cohérence framework, type-check, lint, tests — puis écrit le reçu qui évite de les rejouer au commit."
-when_to_use: "Quand l'utilisateur demande d'EXÉCUTER les vérifications : 'vérifie', 'ça compile ?', 'lance les tests', 'tout passe ?'. Et après avoir appliqué des corrections issues d'une review. NE PAS déclencher pour un commit : commit-push inclut déjà ces checks et réutilise le reçu. NE PAS déclencher sur une demande de relecture — 'relis', 'review', 'c'est correct ?' — qui appelle un jugement sur le code et non l'exécution de commandes : c'est revue."
+description: "Lance les 4 vérifications du projet via `pnpm verify` (cohérence de la méthode, type-check, lint, tests), puis écrit le reçu qui évite de les rejouer au commit."
+when_to_use: "Quand l'utilisateur demande d'EXÉCUTER les vérifications : 'vérifie', 'ça compile ?', 'lance les tests', 'tout passe ?'. Et après avoir appliqué des corrections issues d'une review. NE PAS déclencher pour un commit : commit-push inclut déjà ces checks et réutilise le reçu. NE PAS déclencher sur une demande de relecture ('relis', 'review', 'c'est correct ?') : c'est revue."
 ---
 
-# verify — Vérifications projet
-
-Utilisable seul (debug local) ou appelé par `revue` (après application des fix) et par
-`commit-push` (étape 1).
-
-## Avant de lancer : d'autres sessions travaillent-elles ici ?
-
-`pnpm verify` gèle le checkout et passe par une file d'attente (`scripts/long-run.mjs`). Avant de
-le lancer, appliquer `CLAUDE.md § Plusieurs sessions sur le même checkout` : prévenir les autres
-sessions du dossier, leur proposer d'inclure leur travail, puis leur envoyer le résultat. Si une
-autre session vient d'annoncer un `verify`, ne pas en lancer un second : lui demander d'inclure
-ce travail et attendre son résultat.
-
-## Une seule commande
+# verify : les checks, et le reçu
 
 ```
-pnpm verify
+pnpm verify          # check:framework, type-check, lint, test, puis écrit le reçu
+pnpm verify:cached   # ne rejoue que si l'arbre a bougé depuis le reçu
 ```
 
-Elle enchaîne les 4 checks, puis **écrit un reçu** attestant qu'ils sont passés sur l'état exact
-du code :
+- **Jamais les quatre commandes séparément** : seul `pnpm verify` écrit le reçu, sans lequel le hook refuse le
+  commit. Au premier plan, sans pipe ni redirection : les erreurs sont en fin de sortie.
+- **Doc seule** : `verify:cached` ne lance que `check:framework` quand tout ce qui diffère de HEAD est un `.md`
+  sous `.method/`, `docs/`, `.claude/skills/`, `.claude/agents/`, `.claude/rules/`, ou `CLAUDE.md` et
+  `README.md` à la racine. Son reçu ne vaut que pour un commit de doc et le rebase qui le suit.
+- **Hors reçu** : `pnpm test:e2e` (avant une mise en production, ou si la story le demande), `pnpm build`,
+  `pnpm ui:shots`, `pnpm mcp:smoke`.
+- **La CI** lance `pnpm build` sur `main`, et ajoute les quatre checks sur une pull request.
+- Test cassé : distinguer ce que le code livré a cassé (à corriger) d'un test déjà instable (à signaler).
+- Trois cycles de correction au plus par check, puis remonter le blocage. Ne jamais désactiver une règle, sauter
+  un test ni élargir un type pour passer : c'est une décision de l'utilisateur.
 
-| # | Commande | Vérifie |
-|---|----------|---------|
-| 1 | `pnpm check:framework` | Cohérence : tags ↔ conventions ↔ skills ↔ globs ↔ références |
-| 2 | `pnpm type-check` | `tsc --noEmit` |
-| 3 | `pnpm lint` | ESLint |
-| 4 | `pnpm test` | Vitest (unit + integration) |
+Sortie : une ligne par check, avec le nombre de tests ou d'erreurs. Un check en échec ne s'écrit jamais OK.
 
-`pnpm test:e2e` n'est pas dans la séquence — le lancer explicitement quand la story le demande.
+## Plusieurs sessions sur le même checkout
 
-**Ne jamais lancer les 4 commandes séparément.** `pnpm verify` est le seul chemin qui écrit le
-reçu ; sans lui, `commit-push` rejouera l'intégralité de la suite quelques instants plus tard
-sur du code identique, et le hook refusera le commit.
+Plusieurs conversations travaillent souvent en même temps dans ce dossier : un run long se fait une fois, pour
+tout le monde.
 
-Pour vérifier sans risquer de rejouer inutilement : `pnpm verify:cached` — il ne relance les
-checks que si le code a bougé depuis le dernier passage, et seulement `check:framework` si seule
-de la documentation de méthode a changé (reçu doc, `CLAUDE.md § Vérifier, commiter, pousser`).
+**L'outillage** (`scripts/long-run.mjs`, hook `coordinate-sessions.mjs`) :
 
-Chaque check doit passer avant de lancer le suivant. Sur un test cassé, distinguer :
-**cassé par le code livré** (à corriger) vs **flaky préexistant** (à documenter et signaler,
-pas à masquer).
+- `verify`, `build`, `test:e2e`, `ui:shots` et `mcp:smoke` tournent un à la fois ; le suivant attend.
+- `verify` et `build` **gèlent** le checkout : ils attendent que les autres sessions n'écrivent plus depuis 30 s
+  (5 min au plus), puis le hook refuse leurs `Edit` et `Write`. Une session bloquée lance
+  `node scripts/long-run.mjs wait`, puis réessaie. Elle ne contourne pas par Bash.
+- Un `verify` qui a attendu celui d'une autre session ne rejoue rien si le reçu couvre déjà l'arbre.
+- `node scripts/long-run.mjs status` montre le run en cours et les sessions qui écrivent.
 
-## Sortie
+**Chaque session** :
 
-```
-Framework : OK
-Type-check: OK
-Lint      : OK
-Tests     : 42 passed, 0 failed
-```
-
-En cas d'échec, afficher le check en échec et le nombre d'erreurs restantes — ne jamais
-marquer OK un check qui a échoué.
-
-## Règles
-
-- Maximum **3 cycles** de correction par check. Au-delà → s'arrêter et remonter le blocage.
-- Ne jamais faire passer un check en désactivant une règle, en skippant un test, ou en
-  élargissant un type. Si c'est la seule issue, c'est une décision utilisateur.
-- Exécution en foreground, sans pipe ni redirection : les erreurs sont souvent en fin de
-  sortie et la troncature les masque (règle appliquée par `.claude/hooks/enforce-bash-rules.mjs`).
+1. **N'écrire qu'aux sessions de CE checkout** : celles que `status` montre, ou dont le nom commence par le nom
+   du dépôt (`treso-luciole-72` pour `treso-luciole`). Jamais à toutes les sessions de `ListAgents`, jamais sur
+   un autre dépôt. Aucun destinataire identifié : ne rien envoyer, le gel suffit. *(Décision JB 2026-11-25.)*
+2. **Avant un run long**, les prévenir (`SendMessage`) : « je gèle pour `verify` dans 1 min : finissez l'écriture
+   en cours, ou dites si vous devez attendre ou si j'inclus votre travail ». Attendre les réponses, 1 min au plus.
+3. **Besoin du même run** : répondre « inclus-moi » et attendre le résultat, ne pas en lancer un second.
+4. **Après**, envoyer le résultat : OK et reçu écrit, ou KO avec les erreurs de chacune. Chacune corrige les
+   siennes, puis un seul nouveau run.
+5. **Commiter** ses propres fichiers (`git add` explicite), s'ils ne dépendent pas du travail non fini d'une autre.

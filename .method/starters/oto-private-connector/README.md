@@ -48,8 +48,8 @@ Action, route `/api/v1`). Modèle : ADR-006 de 99deco.
 - dans `api-v1-test.ts`, le test de parité avec l'outil MCP (la parité se teste entre action et route) ;
 - `CLAUDE.md § Projet`, la section « Canal MCP » de `README.md` et la table « Helpers MCP » de `component-registry.md`, qui citent `src/mcp/`.
 
-Les globs du tag `mcp` restent dans `_index.md` : sans `src/mcp/`, `check:framework` le sait non
-installé, et le tag `oto-connector` continue de charger les règles de parité (`_index.md § Capacités non installées`).
+La règle `.claude/rules/mcp.md` reste : sans `src/mcp/`, `check:framework` la sait non installée. La parité
+des services reste due (`CLAUDE.md § Invariants techniques`).
 
 ## Prérequis
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { lireArguments, slugOf, tranches } from "../../scripts/ui-shots-capture.mjs"
+import { lireArguments, slugOf, tranches, unParLigne } from "../../scripts/ui-shots-capture.mjs"
 import { ecrireDebordements, ecrireMesures } from "../../scripts/ui-shots-mesures.mjs"
 
 describe("lireArguments", () => {
@@ -41,6 +41,26 @@ describe("slugOf", () => {
       "clients-12",
       "modifier-l-echeance",
     ])
+  })
+})
+
+describe("unParLigne", () => {
+  const boutons = (html: string) => {
+    document.body.innerHTML = html
+    return unParLigne([...document.querySelectorAll("button")])
+  }
+  const ligne = "<tr><td><button>Autres actions</button></td></tr>"
+
+  it("should accept the same action repeated on the rows of one table or list", () => {
+    expect(boutons(`<table>${ligne}${ligne}</table>`)).toBe(true)
+    expect(boutons("<ul><li><button>Retirer</button></li><li><button>Retirer</button></li></ul>")).toBe(true)
+  })
+
+  it("should refuse when the first one could be another panel", () => {
+    expect(boutons(`<table>${ligne}</table><table>${ligne}</table>`)).toBe(false)
+    expect(boutons(`<ul><li><button>Autres actions</button></li></ul><table>${ligne}</table>`)).toBe(false)
+    expect(boutons(`<button>Autres actions</button><table>${ligne}</table>`)).toBe(false)
+    expect(boutons("<table><tr><td><button>A</button><button>A</button></td></tr></table>")).toBe(false)
   })
 })
 

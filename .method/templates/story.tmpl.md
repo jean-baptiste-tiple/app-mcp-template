@@ -15,7 +15,6 @@
 | **Priorité** | Must / Should / Could |
 | **Référence UI** | _Fichier JSX, lien Figma, wireframe, description texte, ou N/A_ |
 | **Design** | _brief en section « Design » (skill `design`), ou N/A si rien de visible_ |
-| **Conventions** | auth, database, forms, security (tags depuis `.method/conventions/_index.md`) |
 | **Estimation** | S / M / L |
 
 ## Contexte
@@ -54,8 +53,8 @@
 - `src/...`
 
 ### Patterns à suivre
-- Voir `.method/conventions/coding-standards.md` — section [X]
-- Voir `.method/conventions/api-patterns.md` — section [X]
+- Voir `coding-standards.md § <section>`
+- Voir `api-patterns.md § <section>`
 
 ## Rayon d'impact
 

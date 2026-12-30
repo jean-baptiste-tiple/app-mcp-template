@@ -28,7 +28,7 @@
 > dans un projet dérivé. Vide, la direction est celle du thème neutre : densité compacte (lignes de tableau de 33 px, 14 lignes et
 > leur total sans défiler à 1280 × 800, aucune phrase sous un titre), ton fonctionnel, aucun écart
 > aux interdits de `ui-patterns.md § Signatures IA`. C'est ce que lit un sous-agent avant de
-> dessiner un écran, et ce qui autorise ou non un écart à la convention `ui`.
+> dessiner un écran, et ce qui autorise ou non un écart à la règle `ui-patterns.md`.
 
 | Champ | Valeur |
 |-------|--------|
@@ -37,7 +37,7 @@
 | **Ton** | _trois mots au plus (sobre, chaleureux, technique…) et une référence réelle_ |
 | **Produits aimés** | _trois produits réels, et pour chacun la chose précise qu'on en garde (densité des listes, place des actions, ton des textes)_ |
 | **Produits refusés** | _trois produits réels, et pour chacun ce qu'on n'en veut pas_ |
-| **Interdits du projet** | _ce qui ne doit jamais apparaître ici, au-delà de la convention_ |
+| **Interdits du projet** | _ce qui ne doit jamais apparaître ici, au-delà de la règle_ |
 | **Autorisations** | _signatures de `ui-patterns.md § Signatures IA` explicitement acceptées, avec la raison_ |
 | **Pages marketing** | _oui / non ; si oui, lesquelles_ |
 
@@ -382,8 +382,8 @@ Dans `src/components/` (hors `ui/`) — détail des props dans
   d'intégration des pages (`tests/integration/dashboard-page.test.tsx`).
 - **Tester les deux thèmes et les trois largeurs** (375, 768, 1280) avant de considérer un
   écran terminé : captures `pnpm ui:shots` lues en review (`CLAUDE.md § Design system`).
-- **Composition, responsive, texte, signatures IA** : convention `ui-patterns.md`, routée sur
-  tout composant et toute page (tag `ui`).
+- **Composition, responsive, texte, signatures IA** : `ui-patterns.md`, chargée à la lecture de tout
+  composant et de toute page.
 
 ## Patterns UI récurrents
 

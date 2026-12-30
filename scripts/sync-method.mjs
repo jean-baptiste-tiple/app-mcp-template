@@ -7,7 +7,7 @@
  * - `owned` : le template fait foi. Un fichier que le projet n'a pas touché depuis la dernière
  *   synchro (empreinte notée dans `.method/sync-state.json`) se remplace sans risque ; un fichier
  *   modifié par le projet ne s'écrase qu'avec `--take <chemin>` explicite.
- * - `merge` : contenu mixte (CLAUDE.md, _index.md…), jamais écrit, sauf s'il est « sans part
+ * - `merge` : contenu mixte (CLAUDE.md, tech-stack.md…), jamais écrit, sauf s'il est « sans part
  *   projet » (aucune ligne propre au dérivé) et cité par `--take`. Le rapport dit ce que le
  *   template a ajouté ; la fusion reste manuelle.
  *
@@ -109,7 +109,7 @@ export function verifierManifeste(root, err) {
     if (!existsSync(join(root, p))) err(`${MANIFESTE} : le fichier merge \`${p}\` n'existe pas dans le template.`)
   }
   const couverts = new Set([...owned.flatMap(({ glob }) => fichiersDuGlob(root, glob)), ...merge])
-  for (const p of fichiersDuGlob(root, '.method/conventions/*.md')) {
+  for (const p of ['.method/conventions/*.md', '.claude/rules/*.md'].flatMap((g) => fichiersDuGlob(root, g))) {
     if (!couverts.has(p)) err(`${MANIFESTE} : \`${p}\` n'est ni owned ni merge — il n'atteindra aucun projet dérivé.`)
   }
   verifierCitations(root, owned, couverts, err)
@@ -179,8 +179,23 @@ export function analyserOwned(template, cible, manifeste, { tampon, exclus }) {
     }
     if (entree.dest) lignes.push(...doublons(template, cible, entree))
   }
-  return lignes
+  return [...lignes, ...horsManifeste(cible, manifeste, tampon, lignes)]
 }
+
+/**
+ * Fichiers notés par une synchro précédente dont le glob a quitté le manifeste (conventions passées
+ * en règles) : plus aucun glob ne les trouve, le rapport les taisait alors que le projet doit en
+ * porter sa part.
+ */
+function horsManifeste(cible, manifeste, tampon, lignes) {
+  const vus = new Set([...lignes.map((l) => l.dest), ...manifeste.merge])
+  return Object.keys(tampon.files ?? {})
+    .filter((dest) => !vus.has(dest) && existsSync(join(cible, dest)))
+    .map((dest) => ({ src: null, dest, statut: STATUTS.retire }))
+}
+
+/** Le projet a-t-il changé ce fichier retiré depuis la dernière synchro ? */
+const retireModifie = (cible, { dest }, tampon) => tampon.files?.[dest] !== empreinte(readFileSync(join(cible, dest)))
 
 /**
  * Copie d'origine laissée à l'ancien chemin d'un fichier owned à `dest` (ADR directement sous
@@ -241,6 +256,8 @@ export function appliquer(template, cible, lignes, { takes, exclus, merge = [], 
   const bases = {}
   const ecrits = []
   for (const l of lignes) {
+    // Tant qu'un fichier retiré est là, le rapport suivant doit encore le dire.
+    if (l.statut === STATUTS.retire) files[l.dest] = ancien.files[l.dest]
     if (!l.src || l.statut === STATUTS.exclu) continue
     const modifie = l.statut === STATUTS.modifie || l.statut === STATUTS.revu
     const ecrire = l.statut === STATUTS.nouveau || l.statut === STATUTS.sur || (modifie && takes.has(l.dest))
@@ -284,15 +301,16 @@ function lireArgs(argv) {
   return args
 }
 
-function imprimer(cible, owned, merge) {
+function imprimer(cible, owned, merge, tampon) {
   const ordre = [STATUTS.nouveau, STATUTS.sur, STATUTS.modifie, STATUTS.exclu, STATUTS.retire, STATUTS.propre, STATUTS.doublon]
   for (const statut of ordre) {
     const liste = owned.filter((l) => l.statut === statut)
     if (!liste.length) continue
     console.log(`\n## ${statut} (${liste.length})`)
     for (const l of liste) {
+      const part = statut === STATUTS.retire && retireModifie(cible, l, tampon) ? '  (modifié par le projet : porter sa part avant de le supprimer)' : ''
       const origine = l.copieDe ? `  (même contenu que ${l.copieDe})` : l.src && l.src !== l.dest ? `  ← ${l.src}` : ''
-      console.log(`  ${l.dest}${origine}`)
+      console.log(`  ${l.dest}${origine}${part}`)
     }
   }
   console.log(`\n## identique (${owned.filter((l) => l.statut === STATUTS.identique).length}) : non listés`)
@@ -338,7 +356,7 @@ function main() {
   const modifies = new Set(owned.filter((l) => l.statut === STATUTS.modifie).map((l) => l.dest))
 
   console.log(`Synchro de la méthode : ${template} → ${args.cible}${args.apply ? '' : ' (rapport seul, rien n’est écrit)'}`)
-  imprimer(args.cible, owned, merge)
+  imprimer(args.cible, owned, merge, tampon)
   console.log(`\nRésumé : ${resume(owned, merge)}`)
   if (args.apply) {
     const ecrits = appliquer(template, args.cible, owned, { takes: args.takes, exclus, merge, reviewed: args.reviewed })

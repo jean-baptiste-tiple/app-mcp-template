@@ -23,7 +23,7 @@ const commandesDeHooks = (src) =>
 
 /** Ce que le template a et que la cible n'a pas, selon la nature du fichier. */
 function ajoutsDuTemplate(chemin, tpl, cib) {
-  if (chemin === 'CLAUDE.md' || chemin.endsWith('_index.md')) {
+  if (chemin === 'CLAUDE.md' || chemin.startsWith('.method/conventions/')) {
     return [
       ...absents(titres(tpl), titres(cib)).map((t) => `section « ${t} »`),
       ...absents(clesDeTableau(tpl), clesDeTableau(cib)).map((k) => `ligne de tableau « ${k} »`),

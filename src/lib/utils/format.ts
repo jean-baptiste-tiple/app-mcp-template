@@ -1,4 +1,4 @@
-// Formats partagés (datetime-patterns.md). Dates sans heure au format ISO « AAAA-MM-JJ », lues en
+// Formats partagés (coding-standards.md § Dates et montants). Dates sans heure au format ISO « AAAA-MM-JJ », lues en
 // UTC : sans `timeZone`, un fuseau négatif afficherait la veille.
 
 const shortDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: "UTC" })

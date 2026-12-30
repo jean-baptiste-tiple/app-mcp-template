@@ -3,8 +3,7 @@
 <!--
   Lue par le sous-agent `design-critic` (skill `design`, étape critique), et citée par `revue`.
   Elle juge une UI LIVRÉE, sur captures, contre la maquette choisie, l'écran de référence et
-  l'existant : pas le code (c'est `revue`, conventions routées), pas la conformité mécanique
-  (c'est `check:framework`).
+  l'existant : pas le code (c'est `revue`), pas la conformité mécanique (c'est `check:framework`).
   Chaque finding cite `checklists/design-review.md § <section>`, une règle de `ui-patterns.md`,
   ou un critère d'acceptation design du brief. Sans source : BASSE, non bloquant.
 -->

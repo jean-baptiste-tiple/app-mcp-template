@@ -73,7 +73,7 @@ process.stdin.on('end', () => {
       process.stderr.write(
         `BLOQUÉ : checkout gelé par « ${lock.task} » (${lock.session ? `session ${lock.session.slice(0, 8)}` : 'un terminal'}, depuis ${since} s). ` +
           "Une écriture maintenant invaliderait sa vérification. Attendre la fin : `node scripts/long-run.mjs wait`, " +
-          'puis réessayer. Règle : CLAUDE.md § Plusieurs sessions sur le même checkout ; hook .claude/hooks/coordinate-sessions.mjs.\n'
+          'puis réessayer. Règle : skill verify, § Plusieurs sessions sur le même checkout ; hook .claude/hooks/coordinate-sessions.mjs.\n'
       )
       process.exit(2)
     }

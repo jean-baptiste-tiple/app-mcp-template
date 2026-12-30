@@ -15,7 +15,7 @@
 Tu challenges **le framework lui-même** — pas le code applicatif qu'il encadre.
 
 Objet de l'audit : `CLAUDE.md`, `.claude/skills/`, `.claude/hooks/`, `.claude/settings.json`,
-`scripts/`, `.method/conventions/`, `.method/checklists/`, `.method/templates/`, la config
+`scripts/`, `.claude/rules/`, `.method/conventions/`, `.method/checklists/`, `.method/templates/`, la config
 (`package.json`, `eslint.config.mjs`, `vitest.config.mts`, CI), et le `README.md`.
 
 Trois angles, non interchangeables :
@@ -49,7 +49,7 @@ Avant tout jugement, produire les chiffres. Ils servent de base à tout le reste
 
 ```
 wc -l CLAUDE.md README.md
-wc -l .method/conventions/*.md | sort -rn
+wc -l .claude/rules/*.md | sort -rn
 wc -l .claude/skills/*/SKILL.md
 ls .claude/skills
 pnpm check:framework
@@ -61,9 +61,9 @@ git log --oneline -20
 | Mesure | Pourquoi elle compte |
 |---|---|
 | Lignes de `CLAUDE.md` | Lu à chaque tour, cible < 200 |
-| Lignes par convention, triées | Au-delà de ~400, la lecture « en entier » devient une fiction |
+| Lignes par règle, triées | Au-delà de 250, elle est survolée |
 | Nombre de skills et longueur des descriptions | Chaque description occupe le contexte en permanence |
-| Nombre de tags, de globs, de conventions orphelines | Surface de routing |
+| `/context all` après lecture d'un composant et d'une page | Règles réellement chargées, et leur poids |
 | Âge du dernier changement par fichier | Un fichier jamais touché depuis 6 mois est soit stable, soit mort |
 
 ### 2. Mesurer le coût réel d'un changement
@@ -76,9 +76,8 @@ Pour **cinq changements représentatifs**, calculer ce qui est effectivement cha
 4. une page ou une route
 5. un fichier de test
 
-Pour chacun : appliquer le routing par globs de `.method/conventions/_index.md`, lister les
-conventions activées, **sommer les lignes**, et indiquer combien de fois elles sont lues dans un
-cycle complet (implémentation puis review).
+Pour chacun : lister les règles de `.claude/rules/` dont les `paths` couvrent les fichiers touchés,
+**sommer les lignes** avec `CLAUDE.md` et les skills déclenchés.
 
 C'est la mesure la plus importante de l'audit. Un framework qui demande 900 lignes de lecture
 pour changer une ligne ne sera pas suivi — il sera contourné, et avec lui toutes ses garanties.
@@ -95,7 +94,7 @@ ou de contradictoire.
 | **Micro** — corriger un comportement cassé dans 1 fichier | Le rapport cérémonial / valeur au quotidien |
 | **Module** — nouvelle table + routes + actions | La chaîne complète, y compris les passages de relais entre skills |
 | **Session interrompue** — reprise après compaction ou nouveau contexte | Ce qui survit à la perte de mémoire |
-| **Douze mois** — 200 commits, 3 conventions ajoutées, `src/` réorganisé | Ce qui pourrit et ce que rien ne détecte |
+| **Douze mois** — 200 commits, 3 règles ajoutées, `src/` réorganisé | Ce qui pourrit et ce que rien ne détecte |
 | **Refus** — l'utilisateur refuse la story proposée à l'échelle Module | Les branches non nominales, rarement testées |
 
 ### 4. Adversarial
@@ -131,7 +130,7 @@ Ce que le framework prétend garantir, et ce qu'il garantit réellement.
   détaché, horloge décalée, encodage inattendu, sortie volumineuse. Que se passe-t-il en cas
   d'échec : message actionnable, ou stack trace ?
 - **Le vérificateur de cohérence détecte-t-il ce qu'il prétend ?** L'injecter avec des
-  incohérences réelles et vérifier qu'il échoue : tag sans fichier, glob mort, section citée
+  incohérences réelles et vérifier qu'il échoue : règle sans `paths`, chemin mort, section citée
   inexistante, skill inconnu, checklist orpheline. **Puis chercher ce qu'il rate.**
 - **Les tests testent-ils autre chose que le mock ?** Un test qui passerait aussi avec le code
   supprimé ne protège rien.
@@ -167,8 +166,8 @@ silencieusement.
 - **Budget de contexte.** Combien de lignes avant la première ligne de code ? Combien de fois les
   mêmes lignes sont-elles relues dans un cycle ? Le total tient-il dans une lecture honnête ?
 - **Observabilité de la conformité.** Pour chaque instruction : un observateur extérieur peut-il
-  vérifier qu'elle a été suivie ? *Annoncer* la liste des conventions chargées est visible ; les
-  **avoir lues** ne l'est pas. Lister toutes les instructions de cette nature — ce sont celles qui
+  vérifier qu'elle a été suivie ? Une règle chargée par l'outil est visible dans
+  `/context` ; qu'elle ait été **suivie** ne l'est pas. Lister toutes les instructions de cette nature — ce sont celles qui
   se dégraderont sans que personne ne le voie.
 - **Actionnabilité au moment de la lecture.** Une instruction demande-t-elle une information que
   l'agent n'a pas encore ? Exemple typique : classer l'ampleur d'un changement avant de connaître
@@ -177,8 +176,8 @@ silencieusement.
   agent distrait, compacté ou nouveau (hook, script, test, type) et celles qui reposent sur son
   raisonnement (déclenchement de skill, échelle, gravité). Le framework tient par la première
   colonne ; la seconde est un vœu.
-- **Contradictions entre fichiers chargés ensemble.** Deux conventions activées par le même glob
-  qui prescrivent des choses différentes du même cas : l'agent citera l'une **ou** l'autre selon
+- **Contradictions entre fichiers chargés ensemble.** Deux règles qui couvrent le même fichier et
+  prescrivent des choses différentes du même cas : l'agent citera l'une **ou** l'autre selon
   l'ordre de lecture, et les deux citations seront défendables. Chercher ces paires explicitement.
 - **Fiabilité du déclenchement.** Les descriptions de skills se chevauchent-elles ? Deux skills
   qui matchent la même phrase, ou une phrase courante que rien ne couvre. Vérifier aussi que les

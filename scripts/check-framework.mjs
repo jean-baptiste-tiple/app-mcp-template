@@ -2,24 +2,24 @@
 /**
  * check-framework — cohérence interne du framework.
  *
- * Ce que ça empêche : que le framework pourrisse en silence. Un tag sans fichier de
- * conventions, un skill pointant vers un fichier disparu, une commande `/xxx` citée dans la
- * doc mais inexistante, un glob qui ne matche plus rien après une réorganisation de `src/`,
- * une section citée en review qui n'existe plus — autant de cas où Claude lit une instruction
+ * Ce que ça empêche : que le framework pourrisse en silence. Une règle dont les
+ * chemins ne désignent plus rien après une réorganisation de `src/`, un skill pointant vers un
+ * fichier disparu, une commande `/xxx` citée dans la doc mais inexistante, une section citée en
+ * review qui n'existe plus — autant de cas où Claude lit une instruction
  * fausse et agit dessus sans que rien ne le signale.
  *
  * Lancé par `pnpm check:framework`, étape 1 du skill commit-push.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { verifierGlobsVivants, verifierInvariants } from './check-framework-invariants.mjs'
+import { verifierInvariants } from './check-framework-invariants.mjs'
+import { verifierRegles } from './check-framework-rules.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CONV = join(ROOT, '.method/conventions')
 const SKILLS = join(ROOT, '.claude/skills')
 const CHECKLISTS = join(ROOT, '.method/checklists')
-const INDEX = join(CONV, '_index.md')
 
 const errors = []
 const warnings = []
@@ -43,107 +43,28 @@ const walk = (dir, out = []) => {
   return out
 }
 
-if (!existsSync(INDEX)) {
-  err('.method/conventions/_index.md est absent — le routing par tags est mort.')
-  report()
+const SKILLS_REQUIS = ['dev', 'design', 'plan', 'revue', 'verify', 'wrap-up', 'commit-push', 'conventions', 'audit']
+
+// ------------------------------------------------- 1. règles de code
+const regles = verifierRegles({ ROOT, read, walk, err, warn })
+
+// ------------------------------------------------- 2. CLAUDE.md
+// Chargé en entier à chaque session et dans presque chaque sous-agent : au-delà de 200 lignes, il est
+// suivi moins bien (https://code.claude.com/docs/en/memory). Avertissement : un projet y ajoute les siennes.
+const MAX_LIGNES_CLAUDE = 200
+const lignesClaude = read(join(ROOT, 'CLAUDE.md')).split('\n').length - 1
+if (lignesClaude > MAX_LIGNES_CLAUDE) {
+  warn(`CLAUDE.md : ${lignesClaude} lignes (max ${MAX_LIGNES_CLAUDE}). Ce qui ne vaut que pour certains fichiers va dans .claude/rules/, une procédure dans un skill.`)
 }
 
-const indexSrc = read(INDEX)
-const BASE_CONVENTIONS = ['coding-standards.md']
-const WORKFLOW_SKILLS = ['dev', 'design', 'plan', 'revue', 'verify', 'wrap-up', 'commit-push']
-const STANDALONE_SKILLS = ['conventions', 'audit']
-
-// ------------------------------------------------- 1. parsing de _index.md
-// Parsing par NOM DE COLONNE, pas par position : ajouter une colonne au tableau ne doit pas
-// décaler silencieusement la lecture des globs et tuer tout le routing sans un mot.
-const tableLines = indexSrc.split('\n')
-const headerIdx = tableLines.findIndex((l) => /^\|\s*Tag\s*\|/i.test(l))
-if (headerIdx < 0) {
-  err('_index.md : en-tête du tableau des tags introuvable (colonne `Tag` attendue).')
-  report()
-}
-const columns = tableLines[headerIdx]
-  .split('|')
-  .slice(1, -1)
-  .map((c) => c.trim().toLowerCase())
-const COL = {
-  tag: columns.indexOf('tag'),
-  file: columns.indexOf('fichier'),
-  globs: columns.indexOf('globs'),
-}
-for (const [name, idx] of Object.entries(COL)) {
-  if (idx < 0) err(`_index.md : colonne « ${name} » absente de l'en-tête du tableau.`)
-}
-if (errors.length) report()
-
-/** @type {{tag:string, file:string, globs:string[]}[]} */
-const tags = []
-for (const line of tableLines.slice(headerIdx + 2)) {
-  // Un tableau markdown se termine à la première ligne qui n'en fait pas partie. Sans ce
-  // `break`, le contrôle de colonnes mordait sur les tableaux suivants du fichier.
-  if (!line.startsWith('|')) break
-  if (/^\|[\s|:-]+\|$/.test(line)) continue
-  const cells = line.split('|').slice(1, -1)
-  // Une ligne au mauvais nombre de colonnes était ignorée EN SILENCE : ajouter une colonne à
-  // l'en-tête sans la propager à toutes les lignes faisait disparaître 23 tags sur 24, exit 0.
-  // Le parsing par nom protège de l'ajout cohérent, pas de l'ajout partiel.
-  if (cells.length !== columns.length) {
-    err(
-      `_index.md : ligne « ${line.slice(0, 60).trim()}… » a ${cells.length} colonne(s) pour ` +
-        `${columns.length} en en-tête — elle serait ignorée en silence, donc son tag ne routerait plus.`
-    )
-    continue
+// ------------------------------------------------- 3. documents de référence
+// Lus à la demande : rien ne les charge, seule une citation de leur chemin y mène.
+const citants = [join(ROOT, 'CLAUDE.md'), ...regles, ...walk(SKILLS), ...walk(join(ROOT, '.claude/agents'))]
+const cites = citants.map(read).join('\n')
+for (const f of readdirSync(CONV).filter((f) => f.endsWith('.md'))) {
+  if (!cites.includes(`.method/conventions/${f}`) && !cites.includes(`${f} §`) && !cites.includes(`\`${f}\``)) {
+    warn(`.method/conventions/${f} : cité par aucune règle, aucun skill ni CLAUDE.md, personne ne le lira.`)
   }
-  const tag = cells[COL.tag].trim().replace(/`/g, '')
-  const file = cells[COL.file].trim().replace(/`/g, '')
-  if (!tag || !file) continue
-  if (!/^[a-z0-9-]+$/.test(tag)) {
-    err(`_index.md : tag « ${tag} » — seuls [a-z0-9-] sont admis (sinon il est ignoré en silence).`)
-    continue
-  }
-  if (!/^[a-z0-9.-]+\.md$/.test(file)) {
-    err(`_index.md : tag \`${tag}\` — fichier « ${file} » invalide (nom .md sans sous-dossier attendu).`)
-    continue
-  }
-  tags.push({ tag, file, globs: [...cells[COL.globs].matchAll(/`([^`]+)`/g)].map((g) => g[1]) })
-}
-
-if (tags.length === 0) err('_index.md : aucune ligne de tag parsée — le format du tableau a changé.')
-
-const seen = new Set()
-for (const { tag } of tags) {
-  if (seen.has(tag)) err(`_index.md : tag \`${tag}\` déclaré deux fois — seule la première ligne est routée.`)
-  seen.add(tag)
-}
-
-// ------------------------------------------- 2. tags → fichiers et globs vivants
-for (const { tag, file, globs } of tags) {
-  if (!existsSync(join(CONV, file))) err(`_index.md : tag \`${tag}\` pointe vers ${file} qui n'existe pas.`)
-  if (globs.length === 0) err(`_index.md : tag \`${tag}\` n'a aucun glob — il ne sera jamais routé automatiquement.`)
-}
-
-// Un glob dont le préfixe littéral ne correspond à rien sur le disque ne matchera jamais : le
-// routing meurt en silence et plus aucune convention ne se charge. Les capacités non installées
-// (`_index.md § Capacités non installées`) en sont exemptées ; le contrôle est testé dans le module.
-verifierGlobsVivants({ ROOT, indexSrc, tags, err, warn })
-
-// ---------------------------------------------- 3. conventions orphelines
-const declaredFiles = new Set([...tags.map((t) => t.file), ...BASE_CONVENTIONS])
-for (const f of readdirSync(CONV)) {
-  if (!f.endsWith('.md') || f === '_index.md') continue
-  if (!declaredFiles.has(f)) warn(`Convention orpheline : ${f} n'est référencée par aucun tag de _index.md.`)
-}
-for (const f of BASE_CONVENTIONS) {
-  if (!existsSync(join(CONV, f))) err(`Convention de base manquante : ${f}`)
-}
-
-// Un fichier de conventions trop long n'est plus lu en entier, il est survolé — et la
-// dégradation est invisible. Le seuil force l'élagage ou la scission.
-const MAX_LINES = 400
-for (const f of readdirSync(CONV)) {
-  if (!f.endsWith('.md')) continue
-  const n = read(join(CONV, f)).split('\n').length
-  if (n > MAX_LINES) err(`${f} : ${n} lignes (max ${MAX_LINES}). À élaguer ou scinder — au-delà, la lecture « en entier » devient une fiction.`)
 }
 
 // ------------------------------------------------------------- 4. skills
@@ -166,12 +87,8 @@ for (const dir of skillDirs) {
   if (!desc) err(`Skill ${dir} : \`description\` absente — le déclenchement automatique repose dessus.`)
   else if (desc.replace(/^["']|["']$/g, '').length < 40)
     warn(`Skill ${dir} : description très courte (${desc.length} car.) — déclenchement peu fiable.`)
-
-  if (![...WORKFLOW_SKILLS, ...STANDALONE_SKILLS].includes(dir)) {
-    err(`Skill ${dir} : inconnu. Les skills sont les 7 de workflow + ${STANDALONE_SKILLS.join(', ')} ; le routing des conventions passe par les globs de _index.md, pas par un skill par tag.`)
-  }
 }
-for (const s of [...WORKFLOW_SKILLS, ...STANDALONE_SKILLS]) {
+for (const s of SKILLS_REQUIS) {
   if (!skillDirs.includes(s)) err(`Skill manquant : ${s}`)
 }
 
@@ -241,7 +158,7 @@ for (const f of existsSync(CHECKLISTS) ? readdirSync(CHECKLISTS) : []) {
 // ------------------------------- 6. sections citées (`fichier.md § Section`)
 // La gravité HAUTE/MOYENNE d'une review repose sur une citation. Si la section a été renommée,
 // le blocage s'appuie sur une référence fantôme.
-// Les 4 formes de citation qui font foi en review sont `conventions/x.md § S`,
+// Les 4 formes de citation qui font foi en review sont `<règle>.md § S`,
 // `CLAUDE.md § S`, `checklists/code-review.md § S` et un AC de story. Seule la première était
 // indexée : les deux autres formes vérifiables passaient sans contrôle.
 const headingsByFile = new Map()
@@ -255,6 +172,8 @@ const indexerTitres = (nom, chemin) => {
 for (const f of readdirSync(CONV)) {
   if (f.endsWith('.md')) indexerTitres(f, join(CONV, f))
 }
+// Après les documents de référence : à nom égal, c'est la règle qui se charge.
+for (const p of regles) indexerTitres(basename(p), p)
 if (existsSync(CHECKLISTS)) {
   for (const f of readdirSync(CHECKLISTS)) {
     if (f.endsWith('.md')) indexerTitres(f, join(CHECKLISTS, f))
@@ -262,8 +181,11 @@ if (existsSync(CHECKLISTS)) {
 }
 indexerTitres('CLAUDE.md', join(ROOT, 'CLAUDE.md'))
 
+// Une story livrée ou un ADR cite les règles de sa date : les élaguer ne le rend pas faux.
+const HISTORIQUE = /^docs\/(?:stories|decisions|review)\//
 for (const p of mdFiles) {
   const rel = p.slice(ROOT.length + 1)
+  if (HISTORIQUE.test(rel)) continue
   // `[A-Za-z0-9_-]` et pas `[a-z0-9-]` : `CLAUDE.md § X` ne matchait jamais, à cause des majuscules.
   for (const m of read(p).matchAll(/([A-Za-z0-9_-]+\.md)\s*§\s*([^`|\n.]+)/g)) {
     const headings = headingsByFile.get(m[1])
@@ -342,7 +264,7 @@ function report() {
   for (const w of warnings) console.log(`⚠  ${w}`)
   for (const e of errors) console.log(`✖  ${e}`)
   if (errors.length === 0) {
-    console.log(`✔  Framework cohérent — ${tags?.length ?? 0} tags, ${readdirSync(SKILLS).length} skills${warnings.length ? `, ${warnings.length} avertissement(s)` : ''}.`)
+    console.log(`✔  Framework cohérent — ${regles.length} règles, ${readdirSync(SKILLS).length} skills${warnings.length ? `, ${warnings.length} avertissement(s)` : ''}.`)
     process.exit(0)
   }
   console.log(`\n${errors.length} erreur(s) de cohérence framework.`)

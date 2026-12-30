@@ -31,7 +31,7 @@ la demande touche :
 
 **Story seule** est le niveau attendu quand `dev` propose « je cadre une story d'abord » :
 écrire la story depuis `.method/templates/story.tmpl.md` — AC en Given/When/Then, fichiers à
-créer, tests attendus, tags `Conventions`, **rayon d'impact** (appelants avec commande citée,
+créer, tests attendus, **rayon d'impact** (appelants avec commande citée,
 doublons, effet produit, seuils de `coding-standards.md § Consolider avant d'ajouter`) — **sans
 toucher au PRD ni à l'architecture**. Gate réduit à `.method/checklists/story-ready.md`. Puis
 **rendre la main à `dev`** sur cette story.
@@ -90,7 +90,7 @@ En Évolution : les nouvelles sections sont marquées 🔶 Draft, les parcours e
 Modèle de données (Mermaid ER) · RLS par table · Server Actions par parcours · points
 performance. Commencer simple. RLS dès le jour 1. Un schema Zod = une source de vérité.
 
-→ `.method/templates/architecture.tmpl.md` · consulter `.method/conventions/_index.md`
+→ `.method/templates/architecture.tmpl.md` · les règles du domaine dans `.claude/rules/`
 
 ### `docs/design/` — le design
 
@@ -122,10 +122,6 @@ textuelle ou `N/A`.
 Epics (`.method/templates/epic.tmpl.md`) référençant leur parcours. Stories
 (`.method/templates/story.tmpl.md`) avec contexte, AC Given/When/Then, fichiers à créer, tests
 attendus, référence UI.
-
-Chaque story déclare ses tags `Conventions` (liste dans `.method/conventions/_index.md`). Ils
-s'ajoutent aux tags déduits des globs au moment du dev — les déclarer sert à couvrir ce que les
-chemins de fichiers ne révèlent pas encore.
 
 Ordonner par dépendance et priorité. Une story = un déploiement possible. Taille S/M/L, pas XL.
 
@@ -159,22 +155,20 @@ l'absence d'IA serveur (mcp-patterns §4 bis, §6, §7). La story « Setup techn
 domaine démo et active l'auth avec `supabase-auth`.
 
 **Aucun serveur MCP** → le poser via `AskUserQuestion` (c'est un écart au défaut), écrire `N/A`
-dans la section « Canal MCP » et prévoir le retrait du canal dans la story de setup. Les globs du
-tag `mcp` restent dans `_index.md` : sans `src/mcp/`, le tag n'est plus installé ni vérifié
-(`_index.md § Capacités non installées`), et la parité des services passe par les canaux restants
-(web, route `/api/v1` du connecteur Oto, dont le tag `oto-connector` charge les mêmes règles de
-parité). Connecteur seul : `.method/starters/oto-private-connector/README.md`.
+dans la section « Canal MCP » et prévoir le retrait du canal dans la story de setup. La règle
+`.claude/rules/mcp.md` reste : sans `src/mcp/`, elle ne se charge plus et `check:framework` l'ignore. La
+parité des services passe alors par les canaux restants (web, route `/api/v1` du connecteur Oto).
+Connecteur seul : `.method/starters/oto-private-connector/README.md`.
 
 ### Hébergement Supabase — Cloud ou souverain
 
 Si le projet a une base de données, demander où elle vit, via `AskUserQuestion` :
 
-- **Supabase Cloud** (défaut) → `.method/conventions/deployment-patterns.md`, rien à prévoir.
+- **Supabase Cloud** (défaut) → rien à prévoir.
 - **Self-hosted souverain** (Scaleway ou autre hébergeur, données en France, hors Supabase Cloud)
   → lire `.method/conventions/deployment-scaleway.md` ; choisir l'option A (Supabase sur
   Instance, app sur Vercel) ou B (tout chez l'hébergeur) ; figer le choix par ADR dans
-  `docs/decisions/`, titre qui nomme le self-hosted (« Hébergement Supabase self-hosted… ») : au
-  statut Accepté, cet ADR active le tag `selfhost` (`_index.md § Capacités non installées`) ; ajouter à la story de setup les 4
+  `docs/decisions/` ; ajouter à la story de setup les 4
   réglages OAuth bloquants et la checklist de validation de ce fichier.
 
 ## Gate de sortie
@@ -190,5 +184,4 @@ et la première story à implémenter.
 sur une phrase qui relance l'implémentation, sinon la session s'arrête là et l'utilisateur doit
 relancer à la main.
 
-> « Cadrage terminé. Je reprends en `dev` sur `E0X-SYY` — conventions rechargées par globs
-> plus les tags déclarés dans la story. »
+> « Cadrage terminé. Je reprends en `dev` sur `E0X-SYY`. »

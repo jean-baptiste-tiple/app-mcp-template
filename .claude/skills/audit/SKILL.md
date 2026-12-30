@@ -21,7 +21,7 @@ d'autre peut vérifier ligne par ligne sans faire confiance à l'auditeur.
 ## Non-négociables
 
 1. **Pas de citation → pas de gravité.** Tout défaut HAUTE ou MOYENNE pointe une source citable :
-   `conventions/<fichier>.md § <section>`, `CLAUDE.md § <section>`,
+   `<règle>.md § <section>`, `CLAUDE.md § <section>`,
    `checklists/code-review.md § <section>`, un ADR de `docs/decisions/`, ou un AC de story.
    Sans source, c'est un avis → BASSE. **Vérifier que la section citée existe** avant de l'écrire.
 2. **Aucune règle citée de mémoire.** Toute règle invoquée a été lue pendant cet audit.
@@ -77,8 +77,7 @@ lecture « en entier » devient une fiction. Découper par **frontière techniqu
 - `src/components/**` — UI, accessibilité, duplication
 - `tests/**` + config — filet de sécurité et outillage
 
-Chaque lot est **indépendant** : il refait le routing des conventions et produit son propre
-rapport. Un lot peut être confié à un agent séparé : c'est toujours l'agent `auditor`
+Chaque lot est **indépendant** et produit son propre rapport. Un lot peut être confié à un agent séparé : c'est toujours l'agent `auditor`
 (`subagent_type: "auditor"`), un par lot, lancés dans le même message pour tourner en parallèle,
 avec le lot et le chemin de son rapport. Ne jamais supposer qu'un autre lot a déjà vérifié
 quelque chose.
@@ -114,32 +113,19 @@ lisent pas seulement le code : ils **l'exercent**. Même barème, mêmes non-né
 Les corrections suivent la règle de fin d'audit : décidées par gravité avec l'utilisateur, faites
 par `dev`, puis golden queries rejouées sur les deux hosts si une métadonnée a changé.
 
-## Étape 3 — Routing des conventions
+## Étape 3 — Lecture
 
-1. Lire `.method/conventions/_index.md`.
-2. Matcher la colonne **Globs** contre les fichiers du lot → tags actifs.
-3. Résoudre en fichiers de conventions, dédupliquer.
-4. Lire **en entier** : `coding-standards.md` (toujours) + chaque convention dont un tag est actif.
-5. Annoncer le routing :
+Lire chaque fichier du lot en entier **avec l'outil Read** : les règles de `.claude/rules/` qui le
+couvrent se chargent à ce moment-là (une lecture par `grep` n'en charge aucune). Au bout du lot, annoncer les
+règles chargées. Les règles d'authentification, de base de données, de
+Supabase et de MCP ne valent que si la capacité est installée.
 
-```
-Périmètre   : 14 fichiers
-Tags actifs : api, forms, security, supabase, registry
-Conventions : coding-standards, api-patterns, forms-patterns, security-patterns,
-              supabase-patterns, component-registry
-```
+Noter le **chemin d'exécution réel** : qui appelle quoi, avec quelles données, sous quelles garanties. C'est
+ce qui permettra de trancher à l'étape 5.
 
-La liste des conventions se **déduit** des tags : une convention annoncée sans tag correspondant
-signale que le routing n'a pas été appliqué. Aucun tag actif est une information valide, pas un échec.
+## Étape 4 — Confrontation
 
-## Étape 4 — Lecture
-
-Lire chaque fichier du lot en entier. Noter le **chemin d'exécution réel** : qui appelle quoi,
-avec quelles données, sous quelles garanties. C'est ce qui permettra de trancher à l'étape 6.
-
-## Étape 5 — Confrontation
-
-Pour chaque convention chargée, dérouler ses règles contre les fichiers qui ont activé son tag.
+Dérouler chaque règle chargée contre les fichiers qu'elle couvre.
 Une règle non applicable est ignorée **silencieusement** — ne pas la lister comme « OK ».
 
 Puis passer la grille des 10 axes ci-dessous, puis
@@ -148,7 +134,7 @@ Puis passer la grille des 10 axes ci-dessous, puis
 **Ne pas re-signaler ce que `pnpm verify` attrape déjà.** ESLint, TypeScript et les tests sont
 exécutés à chaque commit : les doubler est du bruit. L'audit cherche ce qu'aucun outil ne voit.
 
-## Étape 6 — Auto-réfutation (la seule étape qui protège la crédibilité)
+## Étape 5 — Auto-réfutation (la seule étape qui protège la crédibilité)
 
 Pour chaque finding candidat, essayer activement de le **détruire** :
 
@@ -234,8 +220,7 @@ la production sans garde-fou.
 | 🟠 **MOYENNE** | Source citable violée, sans impact immédiat : dette, incohérence, test manquant, risque latent |
 | 🔵 **BASSE** | Aucune source citable — c'est un avis. Non bloquant, jamais corrigé d'office |
 
-Une règle qui semble manquer aux conventions se remonte en **BASSE, mention « convention à
-créer »**. C'est le rôle de `wrap-up` de l'écrire, après validation — pas celui de l'audit.
+Une règle qui semble manquer se remonte en **BASSE, mention « règle à créer »**. C'est le rôle de `wrap-up` de l'écrire, après validation — pas celui de l'audit.
 
 ## Sortie
 
@@ -245,7 +230,7 @@ créer »**. C'est le rôle de `wrap-up` de l'écrire, après validation — pas
 Contraintes  : <ce qui a été établi à l'étape 1 : où vit l'autorisation, schéma partagé ou non,
                 dette gelée>
 Périmètre    : <n> fichiers
-Conventions  : <liste déduite des tags>
+Règles       : <fichiers de .claude/rules/ chargés par la lecture>
 
 ### Défauts
 
@@ -255,7 +240,7 @@ Conventions  : <liste déduite des tags>
 ### Angles morts
 
 Ce que ce lot n'a pas pu couvrir, et pourquoi : comportement runtime non observable en lecture,
-dépendance externe, fichier illisible, finding supprimé à l'étape 6 mais qui mérite une
+dépendance externe, fichier illisible, finding supprimé à l'étape 5 mais qui mérite une
 vérification humaine.
 
 ### Verdict
@@ -280,11 +265,11 @@ d'emoji hors colonne gravité.
 
 ## Fin d'audit
 
-Terminé quand chaque fichier du lot a été lu en entier, chaque convention routée déroulée, chaque
-finding a survécu à l'étape 6, et les angles morts sont déclarés.
+Terminé quand chaque fichier du lot a été lu en entier, chaque règle chargée déroulée, chaque
+finding a survécu à l'étape 5, et les angles morts sont déclarés.
 
 **Aucun fix n'est appliqué.** La sortie est un rapport. Les corrections se décident ensuite, par
-gravité, avec l'utilisateur — et passent alors par `dev`, qui rechargera les conventions sur les
+gravité, avec l'utilisateur — et passent alors par `dev`, qui retrouvera les règles sur les
 fichiers réellement touchés.
 
 Si plusieurs lots ont été audités, terminer par une synthèse : total par gravité, défauts

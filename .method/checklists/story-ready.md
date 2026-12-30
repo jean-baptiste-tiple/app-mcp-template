@@ -15,8 +15,7 @@
 - [ ] La référence UI est renseignée (fichier JSX, lien, description texte, **ou `N/A`**)
 - [ ] (story avec écran) La section **Design** porte le brief du skill `design` : existant capturé et mesuré, verdict motivé, spécification jusqu'au texte exact, critères d'acceptation design ; hors verdict `ajouter`, l'utilisateur a **choisi** une maquette sur captures via `AskUserQuestion` (session sans utilisateur : recommandation retenue, marquée « à confirmer ») ; au moins un AC porte sur le viewport 375 px et un sur le thème sombre. Section absente, ou limitée au problème et à l'existant écrits au cadrage : `dev` lance le skill `design` avant de coder, la story n'est pas prête sans. Rien de visible : `N/A` avec la raison (`ui-patterns.md § Lecture de design`)
 - [ ] Les stories prérequises sont ✅ Done
-- [ ] (échelle Standard ou Module) La section « **Rayon d'impact** » est remplie : appelants avec commande citée, doublons avec verdict, effet produit, consolidation — et tout seuil de `coding-standards.md § Consolider avant d'ajouter` franchi a été **posé en question** via `AskUserQuestion`, pas laissé en note
-- [ ] Le champ **Conventions** est renseigné dans la section Meta — utile surtout pour les tags que les globs ne peuvent pas déduire (`datetime`, `i18n`, `flags`), voir `.method/conventions/_index.md`
+- [ ] (échelle Standard ou Module) La section « **Rayon d'impact** » est remplie : appelants avec commande citée, doublons avec verdict, effet produit, consolidation — et tout seuil de `coding-standards.md § Consolider avant d'ajouter` franchi a été **posé en question** via `AskUserQuestion`, pas laissé en note (session sans utilisateur : noté dans `docs/consolidations.md` et annoncé)
 - [ ] (story fonctionnelle) Chaque AC est vérifiable par un test automatisé
 - [ ] (story fonctionnelle) Les refs PRD (parcours + FR) et architecture sont renseignées
 

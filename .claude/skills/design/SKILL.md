@@ -40,7 +40,7 @@ est présent), la section reste vide : le thème y est neutre.
    par la composition et non par la quantité, captures nettes avec des données remplies. Ouvre toi-même
    chaque capture 1280 : une variante que tu ne montrerais pas ne se montre pas. Un brief incomplet
    repart au designer une fois (`SendMessage`).
-4. Pendant ce temps, établir le rayon d'impact du code (skill `dev`, § 2 bis) : ses seuils de
+4. Pendant ce temps, établir le rayon d'impact du code (skill `dev`, étape 2) : ses seuils de
    consolidation se posent dans la même question.
 
 ## Étape 2 : une seule question à l'utilisateur
@@ -59,8 +59,8 @@ est présent), la section reste vide : le thème y est neutre.
    spécification et les critères (sections 6 et 7) de la variante retenue, amendements compris.
 
 **Aucune réponse possible** (session sans utilisateur) : retenir la maquette recommandée, marquée « à
-confirmer » dans le brief et en tête du rapport ; ajouter le code tel quel et noter la consolidation
-dans `docs/consolidations.md`. Un refacto ne part jamais sans accord.
+confirmer » dans le brief et en tête du rapport. Pour le code autour, la règle est dans
+`coding-standards.md § Consolider avant d'ajouter`.
 
 ## Étape 3 : ranger le brief
 

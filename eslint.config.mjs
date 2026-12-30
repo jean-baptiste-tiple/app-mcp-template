@@ -37,7 +37,7 @@ export default defineConfig([
       "max-depth": ["error", 3],
       "no-empty": ["error", { allowEmptyCatch: false }],
 
-      // Remplace « Enums : préférer as const » (typescript-patterns.md)
+      // Préférer un objet `as const` à un `enum`.
       "no-restricted-syntax": [
         "error",
         {
@@ -75,7 +75,7 @@ export default defineConfig([
   },
   {
     // Composants Shadcn : générés par la CLI, réécrits à chaque `shadcn add`. Fichiers générés,
-    // exemptés de la complexité (coding-standards.md § Complexité) : calendar.tsx dépasse 150 lignes.
+    // exemptés de la limite par fonction : calendar.tsx dépasse 150 lignes.
     files: ["src/components/ui/**"],
     rules: { "import-x/order": "off", "max-lines-per-function": "off" },
   },

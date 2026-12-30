@@ -1,6 +1,6 @@
 // Données d'exemple des quatre écrans de référence. Un projet remplace ce fichier par ses services
 // (`src/lib/services/`), adapte les colonnes et les libellés des écrans, et garde leur structure.
-// Montants en centimes, dates ISO sans heure (datetime-patterns.md).
+// Montants en centimes, dates ISO sans heure (coding-standards.md § Dates et montants).
 import { OWNERS, parseSort, type ListParams } from "@/lib/schemas/sample-client"
 import { matchesSearch } from "@/lib/utils/search"
 

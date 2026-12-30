@@ -33,7 +33,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {/* Skip link : premier élément focusable, visible seulement au focus clavier
-              (accessibility-patterns.md § Keyboard Navigation). Sa cible `#main-content` est
+              (accessibility-patterns.md § Clavier et focus). Sa cible `#main-content` est
               portée par le <main> de chaque layout/page, APRÈS la navigation qu'il saute. */}
           <a
             href="#main-content"

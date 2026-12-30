@@ -142,7 +142,7 @@ async function run(task, freeze, command) {
       while (busy.length && Date.now() - t0 < QUIET_MAX_MS) {
         log(
           `⏳  Gel différé : ${busy.map((s) => `session ${s.session.slice(0, 8)} (${s.lastFile ?? 'fichier'})`).join(', ')} ` +
-            `écrit encore. Prévenir ces sessions (CLAUDE.md § Plusieurs sessions sur le même checkout) ; attente…`
+            `écrit encore. Prévenir ces sessions (skill verify, § Plusieurs sessions sur le même checkout) ; attente…`
         )
         await sleep(POLL_MS * 5)
         busy = busySessions(session)
@@ -189,6 +189,11 @@ export function pourLeShell(argument, platform = process.platform) {
   return `'${argument.replaceAll("'", "'\\''")}'`
 }
 
+/** La commande telle que le shell la reçoit. `map(pourLeShell)` passerait l'index pour la plateforme. */
+export function commandeComplete(command, ajoutes, platform = process.platform) {
+  return [command, ...ajoutes.map((a) => pourLeShell(a, platform))].join(' ')
+}
+
 async function main() {
   const [task, ...rest] = process.argv.slice(2)
   if (task === 'status') return status(), 0
@@ -199,7 +204,7 @@ async function main() {
     return 2
   }
   const [command, ...ajoutes] = rest.slice(sep + 1)
-  return run(task, rest.slice(0, sep).includes('--freeze'), [command, ...ajoutes.map(pourLeShell)].join(' '))
+  return run(task, rest.slice(0, sep).includes('--freeze'), commandeComplete(command, ajoutes))
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

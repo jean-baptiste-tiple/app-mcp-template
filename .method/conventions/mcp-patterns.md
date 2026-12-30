@@ -1,6 +1,5 @@
 # MCP Patterns
 
-> Tag : `mcp`
 > Lire ce fichier avant d'écrire un tool MCP, un widget MCP Apps, ou de toucher à `src/mcp/` / `widgets/`.
 > Implémentation installée par défaut : `src/mcp/` + `widgets/` (mode d'emploi : `src/mcp/README.md`) — chaque fichier référence la section qu'il implémente.
 > Les exemples ci-dessous utilisent un domaine fictif (gestion de documents) — adapter au domaine du projet.
@@ -235,7 +234,7 @@ Règle : **aucun fichier hors `widget-meta.ts` ne manipule ces clés**. Quand Ch
 - **Pas de widget quand il n'y a rien à afficher** (un tool qui retourne un lien ou un compteur → texte seul). Un widget « Aucun contenu » après une action réussie est pire que pas de widget.
 - Tester chaque widget avec le **payload réel** de chaque tool qui le déclare (fixture = le `structuredContent` exact), pas seulement avec un payload idéal.
 
-### 5.4 Matrice de test avant push (story taguée `mcp` + widgets)
+### 5.4 Matrice de test avant push (story MCP avec widgets)
 
 | Check | Claude | ChatGPT (developer mode) |
 |-------|--------|--------------------------|

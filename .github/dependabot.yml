@@ -1,7 +1,7 @@
 # Dependabot : mises à jour de dépendances (deployment-patterns.md § Dependabot).
 #
 # Politique du template :
-# - Les MAJEURES sont ignorées partout. Une majeure est une décision (tech-stack.md, ADR si un
+# - Les MAJEURES npm sont ignorées (celles des actions GitHub se mergent, CI verte). Une majeure est une décision (tech-stack.md, ADR si un
 #   invariant bouge), jamais une PR hebdomadaire : zod 4, Next 16, vite 8 cassent des pins liés.
 # - Les paquets épinglés en version exacte ou tilde dans package.json ont chacun une entrée
 #   `ignore` sur les mineures ; les patchs restent proposés. `pnpm check:framework` refuse un

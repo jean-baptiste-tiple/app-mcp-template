@@ -4,13 +4,13 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { pourLeShell } from "../../scripts/long-run.mjs"
+import { commandeComplete } from "../../scripts/long-run.mjs"
 
 // Ces tests lancent de vrais process Node concurrents ; sur une machine chargée, 5 s ne suffisent pas.
 vi.setConfig({ testTimeout: 20_000 })
 
 /**
- * Coordination de plusieurs sessions sur le même checkout (CLAUDE.md § Plusieurs sessions sur le
+ * Coordination de plusieurs sessions sur le même checkout (skill verify, § Plusieurs sessions sur le
  * même checkout) : un gel mal appliqué laisse un `verify` couvrir un arbre qu'une autre session
  * modifie, et une file d'attente cassée relance des runs longs en parallèle.
  */
@@ -173,11 +173,9 @@ describe("long-run arguments", () => {
   })
 
   it("keeps a trailing backslash and inner quotes inside the argument on Windows", () => {
-    expect(["tests\\e2e\\", 'le "bon" bouton', "a\\b c"].map((a) => pourLeShell(a, "win32"))).toEqual([
-      '"tests\\e2e\\\\"',
-      '"le \\"bon\\" bouton"',
-      '"a\\b c"',
-    ])
+    expect(commandeComplete("vitest run", ["tests\\e2e\\", 'le "bon" bouton', "a\\b c"], "win32")).toBe(
+      'vitest run "tests\\e2e\\\\" "le \\"bon\\" bouton" "a\\b c"'
+    )
   })
 })
 

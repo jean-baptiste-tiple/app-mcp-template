@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { verifierGlobsVivants, verifierInvariants } from "../../scripts/check-framework-invariants.mjs"
+import { verifierInvariants } from "../../scripts/check-framework-invariants.mjs"
 
 const roots: string[] = []
 
@@ -127,7 +127,7 @@ describe("verifierInvariants — invariants UI", () => {
   it("should fail on outline-none without a focus-visible style", () => {
     const errors = uiErrorsFor(COMPONENT, '<input className="focus:outline-none" />')
     expect(errors).toHaveLength(1)
-    expect(errors[0]).toContain("accessibility-patterns.md § Ordre de focus")
+    expect(errors[0]).toContain("accessibility-patterns.md § Clavier et focus")
   })
 
   it("should allow outline-none paired with focus-visible on the same line", () => {
@@ -139,7 +139,7 @@ describe("verifierInvariants — invariants UI", () => {
   it("should fail on onClick on a div", () => {
     const errors = uiErrorsFor(COMPONENT, '<div className="p-2" onClick={toggle}>')
     expect(errors).toHaveLength(1)
-    expect(errors[0]).toContain("accessibility-patterns.md § Ordre de focus")
+    expect(errors[0]).toContain("accessibility-patterns.md § Clavier et focus")
   })
 
   it("should allow onClick on a button", () => {
@@ -255,6 +255,19 @@ describe("verifierInvariants — maquettes jetables", () => {
     const { errors, warnings } = messages([])
     expect(errors).toEqual([])
     expect(warnings).toHaveLength(1)
+  })
+})
+
+describe("verifierInvariants — maquettes hors du lint", () => {
+  const avertissements = (config: string) => {
+    const warnings: string[] = []
+    allErrorsFor({ "eslint.config.mjs": config }, warnings)
+    return warnings.filter((w) => w.startsWith("eslint.config.mjs"))
+  }
+
+  it("should warn a derived project whose lint would read the mockups", () => {
+    expect(avertissements('globalIgnores([".next/**"])')).toHaveLength(1)
+    expect(avertissements('globalIgnores([".next/**", "**/maquettes-temp/**"])')).toEqual([])
   })
 })
 
@@ -406,77 +419,5 @@ describe("verifierInvariants — caractères de contrôle dans la méthode", () 
 
   it("should accept tabs and CRLF", () => {
     expect(controles({ "CLAUDE.md": "a\tb\r\nc\n", ".claude/skills/dev/SKILL.md": "ok\n" })).toHaveLength(0)
-  })
-})
-
-describe("verifierGlobsVivants — capacités non installées", () => {
-  const INDEX = [
-    "## Conventions par tag",
-    "",
-    "### Capacités non installées",
-    "",
-    "| Tag | Activé par | Vérifiable par |",
-    "|-----|------------|----------------|",
-    "| `supabase` | starter `supabase-auth` installé | `@supabase/ssr` dans `package.json` |",
-    "| `mcp` | canal MCP du template | dossier `src/mcp/` présent |",
-    "",
-    "## Règles de routing",
-    "",
-  ].join("\n")
-  const TAGS = [
-    { tag: "mcp", globs: ["src/mcp/**", "widgets/**"] },
-    { tag: "ui", globs: ["src/components/**/*.tsx", "widgets/**/*.tsx"] },
-    { tag: "supabase", globs: ["supabase/**"] },
-    { tag: "deploy", globs: [".github/workflows/**", "supabase/config.toml"] },
-    { tag: "api", globs: ["src/lib/actions/**", "src/components/**/*-form.tsx"] },
-  ]
-
-  function controler(dirs: string[]) {
-    const root = mkdtempSync(join(tmpdir(), "globs-"))
-    roots.push(root)
-    for (const d of dirs) mkdirSync(join(root, d), { recursive: true })
-    const errors: string[] = []
-    const warnings: string[] = []
-    verifierGlobsVivants({
-      ROOT: root,
-      indexSrc: INDEX,
-      tags: TAGS,
-      err: (m: string) => errors.push(m),
-      warn: (m: string) => warnings.push(m),
-    })
-    return { errors, warnings }
-  }
-
-  it("should not warn on the globs of the MCP channel when src/mcp/ and widgets/ are removed", () => {
-    // 99deco a retiré le canal (connecteur privé Oto) : `mcp` et `widgets/**/*.tsx` de `ui`
-    // avertissaient à chaque check:framework (2026-12-07).
-    const { errors, warnings } = controler(["src/components", ".github/workflows", "src/lib/actions"])
-    expect(errors).toHaveLength(0)
-    expect(warnings).toHaveLength(0)
-  })
-
-  it("should check the MCP globs when src/mcp/ is present", () => {
-    const { errors, warnings } = controler(["src/mcp", "src/components", ".github/workflows", "src/lib/actions"])
-    expect(errors).toHaveLength(0)
-    expect(warnings).toHaveLength(2)
-    expect(warnings.join("\n")).toContain("tag `mcp` — glob(s) sans dossier correspondant : widgets/**")
-    expect(warnings.join("\n")).toContain("tag `ui` — glob(s) sans dossier correspondant : widgets/**/*.tsx")
-  })
-
-  it("should not warn on a glob of another tag covered by an uninstalled capability", () => {
-    // `supabase/config.toml` de `deploy` relève du starter supabase-auth, absent ici.
-    const { warnings } = controler(["src/components", ".github/workflows", "src/lib/actions"])
-    expect(warnings.join("\n")).not.toContain("supabase/config.toml")
-  })
-
-  it("should still warn on a dead glob that no uninstalled capability covers", () => {
-    const { warnings } = controler(["src/components", ".github/workflows"])
-    expect(warnings).toEqual(["_index.md : tag `api` — glob(s) sans dossier correspondant : src/lib/actions/**"])
-  })
-
-  it("should still fail when every glob of an installed tag is dead", () => {
-    const { errors } = controler(["src/mcp", ".github/workflows", "src/lib/actions"])
-    expect(errors).toHaveLength(1)
-    expect(errors[0]).toContain("tag `ui` — aucun de ses globs ne peut matcher")
   })
 })

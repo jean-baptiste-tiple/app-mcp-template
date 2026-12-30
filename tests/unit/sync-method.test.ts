@@ -9,7 +9,7 @@ import { empreinte, verifierManifeste } from "../../scripts/sync-method.mjs"
 vi.setConfig({ testTimeout: 20_000 })
 
 /**
- * Synchro de la méthode vers un projet dérivé (CLAUDE.md § Mettre à jour un projet dérivé) :
+ * Synchro de la méthode vers un projet dérivé (skill synchro) :
  * écraser un fichier que le projet a modifié, ou écrire un fichier `merge`, détruit sa part propre
  * sans que rien ne le signale. Le script est copié dans un template jetable : il prend sa racine
  * à côté de lui, et ces tests tournent aussi dans les dérivés, où le manifeste n'existe pas.
@@ -22,7 +22,7 @@ const MANIFESTE = {
     ".method/conventions/{coding-standards,ui-patterns}.md",
     { glob: "docs/decisions/ADR-*.md", dest: "docs/decisions/socle/" },
   ],
-  merge: ["CLAUDE.md", ".method/conventions/_index.md"],
+  merge: ["CLAUDE.md", ".method/conventions/tech-stack.md"],
 }
 
 let root: string
@@ -60,7 +60,7 @@ beforeEach(() => {
     ".claude/skills/verify/SKILL.md": "verify v2\n",
     ".method/conventions/coding-standards.md": "ligne 1\nligne 2\n",
     ".method/conventions/ui-patterns.md": "ui v2\n",
-    ".method/conventions/_index.md": "# Index\n\n## Tags\n\n| Tag | Fichier |\n|---|---|\n| `ui` | ui.md |\n| `mcp` | mcp.md |\n",
+    ".method/conventions/tech-stack.md": "# Stack\n\n| Outil | Version |\n|---|---|\n| `next` | 16 |\n| `mcp` | 2 |\n",
     "docs/decisions/ADR-001-socle.md": "ADR du template\n",
     "CLAUDE.md": "# Méthode\n\n## Projet\n\n## Nouvelle section\n",
   })
@@ -70,7 +70,7 @@ beforeEach(() => {
   ecrire(cible, {
     ".method/conventions/coding-standards.md": "ligne 1\r\nligne 2\r\n",
     ".method/conventions/ui-patterns.md": "ui v1\n",
-    ".method/conventions/_index.md": "# Index\n\n## Tags\n\n| Tag | Fichier |\n|---|---|\n| `ui` | ui.md |\n",
+    ".method/conventions/tech-stack.md": "# Stack\n\n| Outil | Version |\n|---|---|\n| `next` | 16 |\n",
     ".claude/skills/verify/SKILL.md": "verify v1\n",
     "docs/decisions/ADR-001-projet.md": "ADR du projet\n",
     "CLAUDE.md": "# Méthode\n\n## Projet\n\nPart du projet.\n",
@@ -105,7 +105,7 @@ describe("sync-method — rapport", () => {
     const { out } = sync(cible)
     expect(out).toContain("section « Nouvelle section »")
     expect(out).toContain("ligne de tableau « `mcp` »")
-    expect(out).not.toContain("ligne de tableau « `ui` »")
+    expect(out).not.toContain("ligne de tableau « `next` »")
   })
 
   it("should list .gitattributes lines absent from the target", () => {
@@ -190,7 +190,7 @@ describe("sync-method — --apply", () => {
   it("should never write a merge file", () => {
     sync(cible, "--apply")
     expect(lire("CLAUDE.md")).toBe("# Méthode\n\n## Projet\n\nPart du projet.\n")
-    expect(lire(".method/conventions/_index.md")).not.toContain("`mcp`")
+    expect(lire(".method/conventions/tech-stack.md")).not.toContain("`mcp`")
   })
 
   it("should report as removed only a file noted by the previous sync, otherwise as project-owned", () => {
@@ -204,6 +204,23 @@ describe("sync-method — --apply", () => {
     expect(out).toContain("propre au projet (1)\n  .claude/skills/dev/notes-projet.md")
     expect(lire(".claude/skills/dev/notes-projet.md")).toBe("y\n")
     expect(lire("docs/decisions/socle/ADR-009-ancien.md")).toBe("x\n")
+  })
+
+  it("should keep reporting a synced file whose glob left the manifest, and say when the project changed it", () => {
+    // Conventions passées en règles (2026-12-30) : plus aucun glob ne les couvrait, le rapport disait 0.
+    const files = Object.fromEntries(
+      ["a", "b"].map((n) => [`.claude/anciennes/${n}.md`, empreinte(Buffer.from("v1\n"))])
+    )
+    ecrire(cible, {
+      ".claude/anciennes/a.md": "v1\n",
+      ".claude/anciennes/b.md": "v1\npart du projet\n",
+      ".method/sync-state.json": JSON.stringify({ files }),
+    })
+    sync(cible, "--apply")
+    const { out } = sync(cible)
+    expect(out).toContain("retiré du template (2)\n  .claude/anciennes/a.md\n")
+    expect(out).toContain(".claude/anciennes/b.md  (modifié par le projet : porter sa part avant de le supprimer)")
+    expect(tampon().files).toMatchObject(files)
   })
 })
 

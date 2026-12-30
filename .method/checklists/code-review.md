@@ -1,11 +1,11 @@
 # Checklist de review — transverse uniquement
 
 <!--
-  Lue par le skill revue, APRÈS le chargement des conventions routées par globs.
+  Lue par le skill revue, APRÈS la confrontation aux règles de .claude/rules/.
 
-  RÈGLE DE MAINTENANCE : ce fichier ne contient QUE ce qui n'appartient à aucune convention.
+  RÈGLE DE MAINTENANCE : ce fichier ne contient QUE ce qui n'appartient à aucune règle.
   Sécurité, tests, Next.js, Supabase, performance, a11y, naming, types → ces règles vivent
-  dans `.method/conventions/` et sont confrontées au code directement. Les recopier ici
+  dans `.claude/rules/` et sont confrontées au code directement. Les recopier ici
   créerait une seconde source de vérité qui divergerait. Ne pas le faire.
 -->
 
@@ -38,13 +38,13 @@ Point de contrôle de `CLAUDE.md § Justifier une surface nouvelle` — ne pas y
 Point de contrôle de `coding-standards.md § Consolider avant d'ajouter`, dès l'échelle Standard.
 
 - [ ] Le rapport dit quels seuils sont franchis, ou « aucun » avec les recherches faites. Seuil franchi sur le diff et absent du rapport = finding MOYENNE
-- [ ] Tout seuil franchi a été **posé en question** ; la réponse est citée
+- [ ] Tout seuil franchi a été **posé en question** ; la réponse est citée. Session sans utilisateur : ajouté tel quel, noté et annoncé
 - [ ] Consolidation acceptée : son commit précède la fonctionnalité et ne modifie aucun test
 - [ ] Consolidation refusée : elle a sa ligne dans `docs/consolidations.md`
 
 ## Preuve visuelle
 
-Due dès qu'un fichier du périmètre active le tag `ui` (`.method/conventions/_index.md`). Les
+Due dès qu'un composant, une page, un layout ou un widget est touché. Les
 règles de composition sont dans `ui-patterns.md` ; cette rubrique ne vérifie que la preuve.
 
 - [ ] `pnpm ui:shots <routes touchées>` a tourné, `--ouvre` pour chaque tiroir ou dialogue du diff, sur des données qui remplissent l'écran ; le rapport cite les chemins des captures lues (375, 768, 1280 ; clair et sombre). Diff UI sans capture citée = review incomplète, verdict ❌
@@ -66,4 +66,4 @@ règles de composition sont dans `ui-patterns.md` ; cette rubrique ne vérifie q
 - [ ] `.method/conventions/component-registry.md` mis à jour si nouveau composant réutilisable
 - [ ] (mode story) Section « Post-implémentation » de la story remplie
 - [ ] ADR créé dans `docs/decisions/` si un invariant d'architecture a été touché
-- [ ] Si une règle a dû être inventée pendant l'implémentation → elle est écrite dans la convention concernée **et annoncée** (fichier, section, règle en une phrase), pas laissée implicite
+- [ ] Si une règle a dû être inventée pendant l'implémentation → elle est écrite dans la règle concernée **et annoncée** (fichier, section, règle en une phrase), pas laissée implicite

@@ -3,7 +3,7 @@
 import { startTransition, useOptimistic } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
-/** Filtres, tri et recherche dans l'URL (state-management, § URL State). Le composant appelant est
+/** Filtres, tri et recherche dans l'URL (state-management.md § État dans l'URL). Le composant appelant est
  * rendu sous un `<Suspense>` : `useSearchParams` bascule sinon toute la page côté client. */
 export function useQueryParams() {
   const router = useRouter()

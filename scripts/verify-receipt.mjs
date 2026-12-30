@@ -58,7 +58,7 @@ export const CHECKS_DOC = ['check:framework']
 // changelog, sprint status, stories, ADR, registry. Aucun n'influence le type-check, le lint ni
 // les tests. Sans ces exclusions, le reçu serait systématiquement invalidé par les étapes qui le
 // suivent — il ne servirait alors qu'aux changements Micro, c'est-à-dire là où il ne fait rien
-// gagner. Le registry en fait partie : `dev` l'écrit à l'étape 8, après `pnpm verify` (étape 6).
+// gagner. Le registry en fait partie : `dev` l'écrit à l'étape 6, après `pnpm verify` (étape 4).
 // Contrepartie assumée : la cohérence registry ↔ `src/components/` glisse d'un commit.
 const EXCLUS = [
   /^docs\/changelog\.md$/,
@@ -150,10 +150,10 @@ function cheminsChanges(root) {
   return { g, head, lines, uniques, supprimes }
 }
 
-// Documentation de méthode : seul `check:framework` la lit (routing, citations, références de
+// Documentation de méthode : seul `check:framework` la lit (règles, citations, références de
 // skills). Type-check, lint et tests n'en dépendent pas. Tout le reste — code, `.mjs`, `.json`,
 // hooks, `package.json`, `.claude/settings.json`, un README hors racine — n'en est pas.
-const DOC = [/^(?:\.method|docs|\.claude\/skills|\.claude\/agents)\/.+\.md$/, /^(?:CLAUDE|README)\.md$/]
+const DOC = [/^(?:\.method|docs|\.claude\/(?:skills|agents|rules))\/.+\.md$/, /^(?:CLAUDE|README)\.md$/]
 const estDoc = (path) => DOC.some((r) => r.test(path))
 
 /** Vrai si au moins un chemin diffère de HEAD et que tous sont de la documentation. */
