@@ -201,6 +201,16 @@ describe("FormPage", () => {
     expect(createSampleClientAction).not.toHaveBeenCalled()
   })
 
+  // En `onBlur`, une valeur posée sans toucher au champ (calendrier, liste) garderait son ancienne erreur.
+  it("should clear the message as soon as the value is right, without leaving the field", async () => {
+    render(<FormPage />)
+    fireEvent.blur(field("Raison sociale"))
+    await waitFor(() => expect(field("Raison sociale")).toBeInvalid())
+
+    fireEvent.change(field("Raison sociale"), { target: { value: "Ateliers Brévannes" } })
+    await waitFor(() => expect(field("Raison sociale")).toBeValid())
+  })
+
   it("should create the client and go back to the list", async () => {
     vi.mocked(createSampleClientAction).mockResolvedValue({ data: { name: "Ateliers Brévannes" } })
     render(<FormPage />)

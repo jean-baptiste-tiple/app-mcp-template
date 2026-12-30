@@ -10,6 +10,12 @@
 **Fichiers :** Liste des fichiers créés/modifiés
 -->
 
+## [2026-12-30] — Une erreur de formulaire corrigée s'efface aussitôt
+**Quoi :** les formulaires passent de `mode: "onBlur"` à `mode: "onTouched"` (`forms-patterns.md § Principe`, formulaire de référence).
+**Pourquoi :** une date choisie au calendrier laissait « Indiquez une date » affiché sous la bonne valeur, même en changeant de champ. Trouvé par l'essai comparé de l'ancienne et de la nouvelle méthode, reproduit dans le navigateur.
+**Problèmes :** projets dérivés : remplacer `mode: "onBlur"` dans les formulaires existants, la synchro ne touche pas à `src/`.
+**Fichiers :** `.claude/rules/forms-patterns.md`, `src/app/(dashboard)/design-system/formulaire/client-form.tsx`, `tests/integration/reference-screens.test.tsx`
+
 ## [2026-12-30] — Règles chargées selon le fichier touché, `CLAUDE.md` sous 200 lignes
 **Quoi :** les règles de code passent dans `.claude/rules/` et se chargent seules à la lecture d'un fichier qu'elles couvrent ; ni tableau, ni tag, ni champ `Conventions` dans les stories, ni liste à annoncer. Elles ont été élaguées : une page et un tableau en demandent environ 420 lignes au lieu de 2 355. `CLAUDE.md` passe de 382 à 151 lignes. La coordination entre sessions est dans le skill `verify`, la synchro des dérivés dans un nouveau skill `synchro`, propre au template. `designer` et `design-critic` ne chargent plus `CLAUDE.md` et travaillent à effort élevé. Corrigés au passage, défauts du lot précédent : `--ouvre` sous Windows (guillemets), un geste répété à chaque ligne s'ouvre sur la première, et un avertissement quand `eslint.config.mjs` d'un dérivé lirait les maquettes. Règles anciennes devenues fausses avec Next 16 : `revalidateTag` à un argument, colonne « First Load JS » de `pnpm build`. `handleSupabaseError`, prescrit mais écrit nulle part, arrive dans le starter `supabase-auth` (`supabase-errors.ts`). La synchro liste maintenant un fichier déjà synchronisé dont le glob a quitté le manifeste.
 **Pourquoi :** adapter la méthode à Opus 5.6, qui suit mieux un texte court et n'a pas besoin qu'on lui redise les bonnes pratiques générales (ADR-004).

@@ -69,7 +69,7 @@ export function ClientForm() {
   const [isPending, startTransition] = useTransition()
   const form = useForm<SampleClientInput, unknown, SampleClientData>({
     resolver: zodResolver(sampleClientSchema),
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: {
       name: "",
       siren: "",

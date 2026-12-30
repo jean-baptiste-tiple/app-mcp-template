@@ -11,7 +11,9 @@ paths:
 
 - Un schéma dans `src/lib/schemas/`, écrit avec `zod/v4` (l'import de `"zod"` est refusé par ESLint) : le
   même objet sert à React Hook Form, à l'action et à l'outil MCP.
-- `useForm` avec `zodResolver`, `mode: "onBlur"`, `defaultValues` complets, envoi dans `useTransition`.
+- `useForm` avec `zodResolver`, `mode: "onTouched"`, `defaultValues` complets, envoi dans `useTransition`.
+  Jamais `mode: "onBlur"` : une date ou une option choisie dans une surface flottante ne quitte pas le champ,
+  l'ancienne erreur resterait sous la bonne valeur.
   Formulaire sans validation client : `<form action={…}>` avec `useActionState`, qui marche avant
   l'hydratation. Jamais `onSubmit` et `fetch("/api/…")`.
 - Écran de référence : `/design-system/formulaire`.
